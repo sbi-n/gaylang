@@ -4,8 +4,7 @@ layout: home
 
 hero:
   name: "gay-lang"
-  text: "TypeScript처럼 쓰고 Luau처럼 움직인다"
-  tagline: 이름은 개판이다.
+  text: "게이들이 쓰는 언어"
   actions:
     - theme: brand
       text: 시작하기
@@ -16,14 +15,14 @@ hero:
 
 features:
   - title: 타입
-    details: 조건을 확인하면 타입이 좁아진다. 타입으로 타입을 계산한다.
-  - title: 테이블 하나
-    details: 배열도 맵도 레코드도 테이블이다.
+    details: TypeScript에서 쓰던 타입 기능이 대부분 있습니다. 제네릭도 되고 조건부 타입도 됩니다.
+  - title: 테이블
+    details: 배열도 맵도 레코드도 테이블 하나로 다룹니다. Luau에서 가져온 방식입니다.
   - title: 게이티브
-    details: 함수 앞에 한 마디 붙이면 기계어로 실행한다.
+    details: 함수 앞에 @게이티브를 붙이면 기계어로 바꿔 실행합니다.
 ---
 
-## 맛보기
+## 예제
 
 ```gay
 유형 손님 = { 이름: 게이문자열, 나이?: 게이숫자 }

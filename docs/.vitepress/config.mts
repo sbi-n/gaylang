@@ -8,7 +8,7 @@ export default withSidebar(
   defineConfig({
     title: 'gay-lang',
     base: '/gaylang/',
-    description: 'TypeScript처럼 쓰고 Luau처럼 움직이는 언어',
+    description: '게이들이 쓰는 언어',
     lang: 'ko-KR',
     // Korean breaks lines between words. Code in a table should stay on one line.
     head: [['style', {}, 'body { word-break: keep-all; } .vp-doc td code { white-space: nowrap; }']],

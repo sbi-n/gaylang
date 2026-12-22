@@ -1,0 +1,115 @@
+{
+  "name": "gay",
+  "scopeName": "source.gay",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#attributes" },
+        { "include": "#numbers" },
+        { "include": "#words" },
+        { "include": "#names" },
+        { "include": "#operators" }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.gay", "match": "//.*$" },
+        { "name": "comment.block.gay", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.gay",
+          "begin": "([\"'])",
+          "end": "\\1|$",
+          "patterns": [{ "include": "#escape" }]
+        },
+        {
+          "name": "string.template.gay",
+          "begin": "`",
+          "end": "`",
+          "patterns": [
+            { "include": "#escape" },
+            {
+              "begin": "\\$\\{",
+              "end": "\\}",
+              "beginCaptures": { "0": { "name": "punctuation.definition.template-expression.begin.gay" } },
+              "endCaptures": { "0": { "name": "punctuation.definition.template-expression.end.gay" } },
+              "contentName": "meta.template.expression.gay",
+              "patterns": [{ "include": "#braces" }, { "include": "#code" }]
+            }
+          ]
+        }
+      ]
+    },
+    "braces": {
+      "begin": "\\{",
+      "end": "\\}",
+      "patterns": [{ "include": "#braces" }, { "include": "#code" }]
+    },
+    "escape": {
+      "name": "constant.character.escape.gay",
+      "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|.)"
+    },
+    "attributes": {
+      "name": "entity.other.attribute-name.gay",
+      "match": "[@#]게이티브(?![\\p{L}\\p{N}_])"
+    },
+    "numbers": {
+      "name": "constant.numeric.gay",
+      "match": "(?<![\\p{L}\\p{N}_])(0[xX][0-9A-Fa-f_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?)"
+    },
+    "words": {
+      "patterns": [
+        {
+          "name": "variable.other.property.gay",
+          "match": "(?<=\\.)[\\p{L}_][\\p{L}\\p{N}_]*(?!\\s*\\()"
+        },
+        {
+          "name": "keyword.control.gay",
+          "match": "(?<![\\p{L}\\p{N}_.:])(만약|또는|그 ?외|팡팡|앙앙|중단|계속|반환|시도|처리|결국|가져오기|내보내기)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "storage.type.gay",
+          "match": "(?<![\\p{L}\\p{N}_.])(조이고|쪼이고|게이함수|게익체|유형|확장|내부|리드온리)(?![\\p{L}\\p{N}_]|\\??:)"
+        },
+        {
+          "name": "keyword.operator.expression.gay",
+          "match": "(?<![\\p{L}\\p{N}_.])(in|키오브|타입오브|인퍼)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "constant.language.gay",
+          "match": "(?<![\\p{L}\\p{N}_.])(찐|구라|보추)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "support.type.primitive.gay",
+          "match": "(?<![\\p{L}\\p{N}_.])(게이숫자|게이부울|게이문자열(?!\\.)|모름|아무거나|절대)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "support.class.gay",
+          "match": "(?<![\\p{L}\\p{N}_.])(수학|게이블|게이문자열)(?=\\.)"
+        }
+      ]
+    },
+    "names": {
+      "patterns": [
+        {
+          "name": "entity.name.function.gay",
+          "match": "(?<![\\p{L}\\p{N}_])[\\p{L}_][\\p{L}\\p{N}_]*(?=\\s*(<[^<>()]*>)?\\()"
+        },
+        {
+          "name": "variable.other.gay",
+          "match": "[\\p{L}_][\\p{L}\\p{N}_]*"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.gay",
+      "match": "=>|\\*\\*|~/|\\?\\?|&&|\\|\\||[=!<>]=|[-+*/%]=?|[<>=!?|&]"
+    }
+  }
+}

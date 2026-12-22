@@ -1,0 +1,98 @@
+// The constructor has the name of the 게익체 and fills in the fields.
+게익체 동물 {
+    이름: 게이문자열
+    나이 = 0
+    내부 비밀 = "쉿"
+    동물(나, 이름: 게이문자열, 나이?: 게이숫자) {
+        나.이름 = 이름
+        만약 (나이 != 보추) { 나.나이 = 나이 }
+    }
+    생일(나) { 나.나이 += 1; 반환 나 }
+    소개(나) { 반환 `${나.이름} ${나.나이}살 ${나.비밀}` }
+}
+쪼이고 나비 = 동물("나비")
+print(나비, 동물("바둑이", 3)) // output: 동물 { 이름: "나비", 나이: 0 } 동물 { 이름: "바둑이", 나이: 3 }
+print(나비:생일():생일():소개()) // output: 나비 2살 쉿
+나비.나이 = 10
+나비.나이 *= 2
+print(나비.나이, 나비["이름"]) // output: 20 나비
+
+// Without a constructor, the fields come from a table. Those with a value can be left out.
+게익체 점 {
+    x: 게이숫자
+    y = 0
+    이름표?: 게이문자열
+}
+print(점({ x: 1 }), 점({ x: 1, y: 2, 이름표: "가" })) // output: 점 { x: 1, y: 0, 이름표: 보추 } 점 { x: 1, y: 2, 이름표: "가" }
+쪼이고 표 = { x: 5, y: 6, 이름표: 보추 }
+print(점(표), 점({ y: 보추, x: 7 })) // output: 점 { x: 5, y: 6, 이름표: 보추 } 점 { x: 7, y: 0, 이름표: 보추 }
+게익체 설정 { 크기 = 10, 켬 = 찐 }
+print(설정(), 설정({}), 설정({ 켬: 구라 })) // output: 설정 { 크기: 10, 켬: 찐 } 설정 { 크기: 10, 켬: 찐 } 설정 { 크기: 10, 켬: 구라 }
+게이함수 만들기(크기?: 게이숫자) {
+    만약 (크기 == 보추) { 반환 설정() }
+    반환 설정({ 크기: 크기 })
+}
+print(만들기(), 만들기(3)) // output: 설정 { 크기: 10, 켬: 찐 } 설정 { 크기: 3, 켬: 찐 }
+게익체 빈것 {}
+print(빈것()) // output: 빈것 {}
+
+// The values in the declaration are computed for every new object, but only if they are needed.
+조이고 번호 = 0
+게이함수 다음() { 번호 += 1; 반환 번호 }
+게익체 표식 {
+    번호 = 다음()
+    목록: 게이숫자[] = []
+}
+쪼이고 하나 = 표식()
+쪼이고 둘 = 표식({ 번호: 100 })
+게이블.넣기(하나.목록, 1)
+print(하나, 둘, 표식()) // output: 표식 { 번호: 1, 목록: [1] } 표식 { 번호: 100, 목록: {} } 표식 { 번호: 2, 목록: {} }
+
+// The values of the table are computed in the order in which they are written, and before the ones in the declaration.
+게이함수 말하고<T>(값: T) { print("값", 값); 반환 값 }
+게익체 순서 {
+    가 = 말하고("기본 가")
+    나중 = 말하고("기본 나중")
+    다 = 말하고("기본 다")
+}
+순서({ 다: 말하고("다"), 가: 말하고("가") })
+// output: 값 다
+// output: 값 가
+// output: 값 기본 나중
+
+// A field can hold a function. It is called with `.`, a method with `:`.
+게익체 버튼 {
+    누름: (글: 게이문자열) => 게이문자열 = (글) => 글 + "!"
+    누르기(나) { 반환 나.누름("눌림") }
+}
+쪼이고 버튼1 = 버튼({ 누름: (글) => 글 + "?" })
+print(버튼1.누름("가"), 버튼1:누르기(), 버튼():누르기()) // output: 가? 눌림? 눌림!
+
+// The name is a function that creates an object.
+print(동물, 점, type(동물)) // output: <게이함수 동물> <게이함수 점> 게이함수
+print(게이블.바꾸기(["가", "나"], (이름) => 동물(이름))) // output: [동물 { 이름: "가", 나이: 0 }, 동물 { 이름: "나", 나이: 0 }]
+쪼이고 만드는것: (이름: 게이문자열, 나이?: 게이숫자) => 동물 = 동물
+print(만드는것("다")) // output: 동물 { 이름: "다", 나이: 0 }
+print(게이블.바꾸기([{ x: 1 }, { x: 2 }], (표) => 점({ x: 표.x }))) // output: [점 { x: 1, y: 0, 이름표: 보추 }, 점 { x: 2, y: 0, 이름표: 보추 }]
+쪼이고 점들: { x: 게이숫자, y?: 게이숫자, 이름표?: 게이문자열 }[] = [{ x: 1 }, { x: 2, y: 3 }]
+print(게이블.바꾸기(점들, 점)) // output: [점 { x: 1, y: 0, 이름표: 보추 }, 점 { x: 2, y: 3, 이름표: 보추 }]
+
+// A method can create objects of its own 게익체.
+게익체 벡터 {
+    x: 게이숫자
+    y: 게이숫자
+    더하기(나, 다른: 벡터) { 반환 벡터({ x: 나.x + 다른.x, y: 나.y + 다른.y }) }
+    원점() { 반환 벡터({ x: 0, y: 0 }) }
+    같은가(나, 다른: 벡터) { 반환 나.x == 다른.x && 나.y == 다른.y }
+}
+쪼이고 v = 벡터({ x: 1, y: 2 })
+print(v:더하기(v):더하기(벡터.원점()), v:같은가(벡터({ x: 1, y: 2 })), v == 벡터({ x: 1, y: 2 })) // output: 벡터 { x: 2, y: 4 } 찐 구라
+
+// A function without `나` belongs to the 게익체 itself. A method can be used as a function too.
+print(벡터.원점(), 벡터.더하기(v, v), 벡터.원점, 벡터.더하기) // output: 벡터 { x: 0, y: 0 } 벡터 { x: 2, y: 4 } <게이함수 벡터.원점> <게이함수 벡터.더하기>
+쪼이고 합 = 게이블.줄이기([v, v, v], 벡터.더하기, 벡터.원점())
+print(합) // output: 벡터 { x: 3, y: 6 }
+
+// Members on one line are separated by `,` or `;`. Behind a body nothing is needed.
+게익체 한줄 { 가 = 1, 나중: 게이숫자 = 2; 더(나) { 반환 나.가 + 나.나중 }, 곱(나) { 반환 나.가 * 나.나중 } 끝 = 3 }
+print(한줄(), 한줄():더(), 한줄():곱()) // output: 한줄 { 가: 1, 나중: 2, 끝: 3 } 3 2

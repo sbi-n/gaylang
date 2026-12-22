@@ -1,0 +1,27 @@
+// Writing to `표[k]` is only safe if k is a single key, and the callers know that.
+유형 섞임 = { a: 게이숫자, b: 게이문자열 }
+유형 같음 = { a: 게이숫자, b: 게이숫자 }
+게이함수 쓰기<T, K: 키오브 T>(표: T, k: K, v: T[K]) { 표[k] = v }
+게이함수 감싸기<T, K: 키오브 T>(표: T, k: K, v: T[K]) { 쓰기(표, k, v) }
+쪼이고 표하나: 섞임 = { a: 1, b: "x" }
+쪼이고 표둘: 같음 = { a: 1, b: 2 }
+쪼이고 k: "a" | "b" = time() > 5 && "b" || "a"
+
+쓰기(표하나, "a", 1)
+쓰기(표둘, k, 5) // both fields have the same type
+쓰기(표하나, k, "글") // error: This writes to one of the fields `"a" | "b"` of `섞임`, but their types differ
+감싸기(표하나, k, "글") // error: This writes to one of the fields
+쪼이고 보기: 리드온리 섞임 = 표하나
+쓰기(보기, "a", 1) // error: This writes to `a` of
+게이함수 넓은키<T>(표: T, k: 키오브 T, v: T[키오브 T]) { 표[k] = v } // error: `키오브 T` can stand for several fields
+게이함수 다른값<K: 키오브 섞임>(k: K) { 표하나[k] = 3 } // error: expected `섞임[K]`, got `3`
+쪼이고 숨김: <T, K: 키오브 T>(표: T, k: K, v: T[K]) => 보추 = 쓰기 // error: Type mismatch
+
+// The same goes for a K that must not be 보추, also if the use as a key comes later.
+게이함수 재귀<K>(k: K, n: 게이숫자) {
+    만약 (n > 0) { 재귀<보추>(보추, 0) } // error: `K` is used as a table key, so it cannot be `보추`
+    쪼이고 표: { [K]: 게이숫자 } = {}
+    표[k] = 1
+}
+쪼이고 숨긴키: <K>(k: K, n: 게이숫자) => 보추 = 재귀 // error: Type mismatch
+게이함수 모르는키<T>(표: T, k: 게이문자열) { 반환 표[k] } // error: This type has no fields: `T`

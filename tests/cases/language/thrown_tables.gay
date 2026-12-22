@@ -1,0 +1,49 @@
+// `error` takes any table. After 처리, its fields are unknown until they are checked.
+게이함수 요청(주소: 게이문자열): 게이문자열 {
+    만약 (주소 == "/없음") { error({ 코드: 404, 메시지: "없는 주소" }) }
+    만약 (주소 == "/고장") { error("고장") }
+    반환 "본문"
+}
+게이함수 시험(주소: 게이문자열): 게이문자열 {
+    시도 {
+        반환 요청(주소)
+    } 처리 (e) {
+        만약 (type(e) == "게이문자열") { 반환 "글: " + e }
+        만약 (type(e) == "게이블" && type(e.코드) == "게이숫자") { 반환 `표: ${e.코드 + 1}` }
+        반환 "모름"
+    }
+}
+print(시험("/"), 시험("/없음"), 시험("/고장")) // output: 본문 표: 405 글: 고장
+
+// It is the same table, also after 결국 and after throwing it again.
+쪼이고 신호 = { 이름: "신호" }
+시도 {
+    시도 {
+        시도 { error(신호) } 결국 { print("지나감") }
+    } 처리 (e) {
+        print(e == 신호, e)
+        error(e)
+    }
+} 처리 (e) { print(e == 신호, tostring(e), `${e}`) }
+// output: 지나감
+// output: 찐 { 이름: "신호" }
+// output: 찐 { 이름: "신호" } { 이름: "신호" }
+
+// A 결국 that throws replaces the error.
+시도 {
+    시도 { error({ 번호: 1 }) } 결국 { error({ 번호: 2 }) }
+} 처리 (e) { print(e) } // output: { 번호: 2 }
+
+// Errors of the language itself are strings.
+시도 {
+    쪼이고 아무: 아무거나 = 1
+    아무()
+} 처리 (e) { print(type(e), e) } // output: 게이문자열 This value cannot be called: 1
+
+// The table stays alive while others are created.
+시도 {
+    error({ 목록: 게이블.만들기(3, (i) => `${i}`) })
+} 처리 (e) {
+    팡팡 (조이고 i = 0; i < 20000; i += 1) { 쪼이고 쓰레기 = [i] }
+    만약 (type(e) == "게이블") { print(e.목록) }
+} // output: ["0", "1", "2"]

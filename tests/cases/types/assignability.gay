@@ -1,0 +1,34 @@
+조이고 수: 게이숫자 = "하나" // error: expected `게이숫자`, got `"하나"`
+조이고 글 = "a"
+글 = 1 // error: expected `게이문자열`
+글 = "b"
+쪼이고 상수 = 1
+상수 = 2 // error: Cannot reassign
+
+// Fields can be written to, so their types must be equal.
+쪼이고 숫자들: 게이숫자[] = [1, 2]
+쪼이고 섞인: (게이숫자 | 게이문자열)[] = 숫자들 // error: Type mismatch
+쪼이고 새로만든: (게이숫자 | 게이문자열)[] = [1, 2]
+
+유형 점 = { x: 게이숫자, y: 게이숫자 }
+유형 입체점 = { x: 게이숫자, y: 게이숫자, z: 게이숫자 }
+쪼이고 입체: 입체점 = { x: 1, y: 2, z: 3 }
+쪼이고 평면: 점 = 입체 // more fields are fine
+쪼이고 거꾸로: 입체점 = 평면 // error: Type mismatch
+
+쪼이고 모자란: 점 = { x: 1 } // error: Missing fields: `y`
+쪼이고 넘치는: 점 = { x: 1, y: 2, w: 3 } // error: No field `w`
+쪼이고 틀린: 점 = { x: 1, y: "2" } // error: expected `게이숫자`
+
+쪼이고 빈것 = [] // error: this empty table
+조이고 나중 = 보추 // error: will hold later
+조이고 없음: 게이숫자 // error: has no initial value
+조이고 있음: 게이숫자 | 보추
+
+// An optional field can be missing, since a new table is known to have no hidden fields.
+유형 손님 = { 이름: 게이문자열, 나이?: 게이숫자 }
+쪼이고 영희 = { 이름: "영희" }
+쪼이고 손님1: 손님 = 영희
+게이함수 소개(누구: { 이름: 게이문자열 }) {
+    쪼이고 손님2: 손님 = 누구 // error: Type mismatch
+}

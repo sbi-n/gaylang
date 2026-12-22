@@ -1,0 +1,13 @@
+print(1 < 2, 2 <= 2, 3 > 4, 4 >= 4) // output: 찐 찐 구라 찐
+print("가" < "나", "abc" < "abd", "a" >= "b") // output: 찐 찐 구라
+print(1 == 1, 1 != 1, "a" == "a") // output: 찐 구라 찐
+
+쪼이고 a = [1]
+쪼이고 b = [1]
+쪼이고 c = a
+print(a == b, a == c) // output: 구라 찐
+
+게이함수 무한소() { 반환 0 / 0 }
+쪼이고 nan = 무한소()
+print(nan == nan, nan < 1, !(nan < 1)) // output: 구라 구라 찐
+만약 (nan < 1) { print("작음") } 그 외 { print("아님") } // output: 아님

@@ -1,0 +1,32 @@
+유형 사람 = { 이름: 게이문자열 }
+쪼이고 목록 = [1, 2, 3]
+쪼이고 사람들: 사람[] = [{ 이름: "가" }]
+
+수학.floor(1.5) // error: `수학` has no `floor`
+print(수학.없음) // error: `수학` has no `없음`
+게이블:넣기(목록, 1) // error: The functions of `게이블` do not take it as an argument
+수학.파이 = 3 // error: This is `리드온리`, so it cannot be changed
+수학 = 1 // error: Cannot assign to the builtin `수학`
+print(게이블["없음"]) // error: No field `없음` on `게이블`
+목록.push(1) // error: No field `push` on `게이숫자[]`
+print("a,b".split(",")) // error: Strings have no fields
+print(Math.floor(1)) // error: Cannot find name `Math`
+
+게이블.넣기(목록, "a") // error: expected `게이숫자`, got `"a"`
+게이블.넣기(리드온리 [1], 2) // error: Type mismatch: expected `게이숫자[]`, got `리드온리 [1]`
+수학.내림("1") // error: expected `게이숫자`, got `"1"`
+수학.내림() // error: Missing argument 1 of type `게이숫자`
+수학.내림(1, 2) // error: Too many arguments: expected at most 1
+게이블.합(["a"]) // error: Type mismatch
+게이블.잇기(목록) // error: Missing argument 2 of type `게이문자열`
+게이블.키들() // error: Missing argument 1
+
+// Only numbers and strings have an order of their own.
+게이블.정렬(사람들) // error: Missing argument 2 of type `(사람, 사람) => 게이부울 | 게이숫자`
+게이블.최대(사람들) // error: Missing argument 2 of type `(사람) => 게이숫자 | 게이문자열`
+게이블.정렬(사람들, (a, b) => a.이름) // error: expected `게이부울 | 게이숫자`, got `게이문자열`
+게이블.정렬(["a", 1]) // error: Missing argument 2
+
+// The second argument of a callback is the key, which 최대 would take for its function.
+게이블.바꾸기([[3, 1], [2]], 게이블.최대) // error: Type mismatch
+게이블.묶기(목록, (x) => x > 1 && "a" || 보추) // error: `K` is used as a table key, so it cannot be `보추 | 게이문자열`

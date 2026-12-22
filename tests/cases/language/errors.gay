@@ -1,0 +1,106 @@
+게이함수 나누기(a: 게이숫자, b: 게이숫자): 게이숫자 {
+    만약 (b == 0) { error("0으로 못 나눔") }
+    반환 a / b
+}
+
+시도 {
+    print(나누기(1, 0))
+} 처리 (이유) {
+    print(이유)
+} 결국 {
+    print("끝")
+}
+// output: 0으로 못 나눔
+// output: 끝
+
+// `결국` also runs on a return, and the value to return is decided before it.
+게이함수 순서() {
+    조이고 x = 1
+    시도 {
+        반환 x
+    } 결국 {
+        x = 2
+        print("정리", x)
+    }
+}
+print(순서())
+// output: 정리 2
+// output: 1
+
+// Leaving a loop
+팡팡 (조이고 i = 0; i < 3; i += 1) {
+    시도 {
+        만약 (i == 0) { 계속 }
+        만약 (i == 1) { 중단 }
+        print("안 옴")
+    } 결국 {
+        print("바퀴", i)
+    }
+}
+// output: 바퀴 0
+// output: 바퀴 1
+
+// Nested `시도`
+게이함수 겹() {
+    시도 {
+        시도 {
+            error("안쪽")
+        } 결국 {
+            print("안쪽 정리")
+        }
+    } 처리 (이유) {
+        print("잡음", 이유)
+        시도 {
+            error("처리 중 에러")
+        } 처리 (또) {
+            print(또)
+            반환 "반환"
+        } 결국 {
+            print("바깥 정리")
+        }
+    }
+}
+print(겹())
+// output: 안쪽 정리
+// output: 잡음 안쪽
+// output: 처리 중 에러
+// output: 바깥 정리
+// output: 반환
+
+// An error inside `처리` passes through the `결국` too.
+시도 {
+    시도 { error("1") } 처리 { error("2") } 결국 { print("결국") }
+} 처리 (이유) { print(이유) }
+// output: 결국
+// output: 2
+
+// Changes made before the error remain.
+조이고 진행 = 0
+시도 {
+    진행 = 1
+    진행 = 2
+    error("중단")
+} 처리 {
+    print(진행) // output: 2
+}
+
+// Endless recursion can be caught.
+게이함수 무한(n: 게이숫자): 게이숫자 { 반환 무한(n + 1) + 1 }
+시도 { 무한(0) } 처리 (이유) { print(이유) } // output: Too many nested calls, check for endless recursion
+
+// A `결국` can contain closures and loops.
+게이함수 복잡(던질까: 게이부울) {
+    조이고 기록 = ""
+    시도 {
+        시도 {
+            만약 (던질까) { error("x") }
+            기록 += "본문 "
+        } 결국 {
+            쪼이고 붙이기 = (s: 게이문자열) => { 기록 += s }
+            팡팡 (조이고 i = 0; i < 2; i += 1) { 붙이기(`정리${i} `) }
+        }
+    } 처리 { 기록 += "처리" }
+    반환 기록
+}
+print(복잡(구라)) // output: 본문 정리0 정리1 
+print(복잡(찐)) // output: 정리0 정리1 처리

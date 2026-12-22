@@ -1,0 +1,7 @@
+// A recursive type has to stop somewhere.
+유형 자람<T> = 자람<T[]> // error: Type `자람` is too large, or never ends
+유형 돌림<T> = 돌림2<T> // error: refers directly to itself
+유형 돌림2<T> = 돌림<T>
+유형 무한<T> = T in 게이숫자 ? 무한<T> : T
+쪼이고 ㄴ: 무한<"끝"> = "끝"
+쪼이고 ㄷ: 무한<1> = 1 // error: The type `무한<1>` needs itself to be computed

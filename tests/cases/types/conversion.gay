@@ -1,0 +1,5 @@
+// The text may not be a number, so the result has to be checked.
+쪼이고 수: 게이숫자 = tonumber("1") // error: Type mismatch
+쪼이고 글: 게이문자열 = tostring(1)
+tonumber("1", 2) // error: Too many arguments: expected at most 1
+parseInt("1") // error: Cannot find name `parseInt`

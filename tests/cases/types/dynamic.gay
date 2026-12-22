@@ -1,0 +1,24 @@
+쪼이고 설정: { [아무거나]: 아무거나 } = { 이름: "철수", 나이: 20, 안: { 깊이: 1 } }
+설정.아무거나 = 찐
+쪼이고 나이: 게이숫자 = 설정.나이
+설정.안.깊이 += 1
+
+// A table with a fixed shape cannot become one that holds anything.
+유형 손님 = { 이름: 게이문자열 }
+쪼이고 철수: 손님 = { 이름: "철수" }
+쪼이고 새는곳: { [아무거나]: 아무거나 } = 철수 // error: Type mismatch
+설정.손님 = 철수 // error: Type mismatch
+쪼이고 들어오는곳: 손님 = 설정.안 // error: Type mismatch
+쪼이고 다시만들기: 손님 = { 이름: 설정.이름 }
+
+쪼이고 아무함수: 아무거나 = (x: 게이숫자) => x
+쪼이고 결과: 게이숫자 = 아무함수(1)
+쪼이고 못넘김: 아무거나 = (x: 손님) => 1 // error: Type mismatch
+쪼이고 못받음: (게이숫자) => 게이숫자 = 아무함수 // error: Type mismatch
+
+// A 모름 cannot be used before it is checked.
+게이함수 비밀(x: 모름) {
+    쪼이고 y: 게이숫자 = x // error: got `모름`
+    print(x.칸) // error: This type has no fields
+    print(len(x)) // error: `len` needs a string or a table
+}

@@ -1,0 +1,89 @@
+// Who can do what with the members of an object
+게익체 통장 {
+    리드온리 주인: 게이문자열
+    내부 잔액 = 0
+    메모 = ""
+    한도?: 게이숫자
+    통장(나, 주인: 게이문자열) { 나.주인 = 주인 }
+    입금(나, 돈: 게이숫자) { 나.기록(돈); 나:기록(돈); 나.잔액 += 돈 } // error: `기록` is a method, so it can only be called
+    얼마(나: 리드온리 통장) { 반환 나.잔액 }
+    옮기기(나, 다른: 통장) { 다른.잔액 += 나.잔액; 나.잔액 = 0 }
+    내부 기록(나, 돈: 게이숫자) { print(돈) }
+    은행() { 반환 "은행" }
+    내부 비밀번호() { 반환 1234 }
+    확인() { 반환 통장.비밀번호() }
+}
+게익체 적금 확장 통장 {
+    이자(나) {
+        나.잔액 += 1 // error: `잔액` is `내부`, so only the code inside of `통장` can use it
+        나:기록(1) // error: `기록` is `내부`, so only the code inside of `통장` can use it
+        나.메모 = "이자"
+    }
+}
+쪼이고 내것 = 통장("철수")
+내것.주인 = "영희" // error: `주인` is `리드온리`, so only the constructor of `통장` can set it
+내것.잔액 = 100 // error: `잔액` is `내부`, so only the code inside of `통장` can use it
+print(내것.잔액) // error: `잔액` is `내부`, so only the code inside of `통장` can use it
+내것:기록(1) // error: `기록` is `내부`, so only the code inside of `통장` can use it
+내것.메모 = 3 // error: Type mismatch: expected `게이문자열`, got `3`
+내것.한도 = 3
+내것.한도 = 보추
+내것.없음 = 3 // error: `없음` does not exist on `통장`
+print(내것.얼마) // error: `얼마` is a method, so it can only be called
+내것.얼마 = 3 // error: `얼마` is a method, so it can only be called
+내것:메모() // error: `메모` is a field and not a method
+내것.입금(3) // error: `입금` is a method, so it can only be called
+내것:은행() // error: `은행` has no `나`, so it does not belong to an object
+내것:없음() // error: `없음` does not exist on `통장`
+내것:통장("영희") // error: The constructor of an object already ran when it was created
+print(내것.통장) // error: The constructor of an object already ran when it was created
+print(통장.잔액) // error: `잔액` is a field, so only an object has it
+통장:은행() // error: `통장` is a `게익체` and not an object
+통장.은행 = 3 // error: What belongs to a `게익체` itself cannot be changed
+통장.통장("영희") // error: `통장` has no function `통장`
+게익체 잠긴것 {
+    내부 잠긴것(나) {}
+    열기() { 반환 잠긴것() }
+}
+잠긴것.열기()
+잠긴것() // error: The constructor of `잠긴것` is `내부`, so only the code inside of `잠긴것` can use it
+쪼이고 여는법 = 잠긴것 // error: The constructor of `잠긴것` is `내부`
+통장.비밀번호() // error: `비밀번호` is `내부`, so only the code inside of `통장` can use it
+통장.없음() // error: `통장` has no function `없음`
+통장(3) // error: Type mismatch: expected `게이문자열`, got `3`
+통장() // error: Missing argument 1 of type `게이문자열`
+통장("a", "b") // error: Too many arguments: expected at most 1
+
+// A 리드온리 object can only be used in ways that do not change it.
+쪼이고 보기만: 리드온리 통장 = 내것
+print(보기만:얼마(), 보기만.메모)
+보기만.메모 = "a" // error: This is `리드온리`, so it cannot be changed
+보기만:입금(3) // error: `입금` may change the object, which is `리드온리` here
+쪼이고 다시: 통장 = 보기만 // error: Type mismatch: expected `통장`, got `리드온리 통장`
+
+// 나 in a 리드온리 method
+게익체 읽는것 {
+    값 = 1
+    읽기(나: 리드온리 읽는것) {
+        나.값 = 2 // error: This is `리드온리`, so it cannot be changed
+        나:쓰기() // error: `쓰기` may change the object, which is `리드온리` here
+        반환 나.값
+    }
+    쓰기(나) { 나.값 = 3 }
+}
+
+// An object is not a table.
+게익체 점 { x: 게이숫자 }
+쪼이고 표: { x: 게이숫자 } = 점({ x: 1 }) // error: Type mismatch: expected `{ x: 게이숫자 }`, got `점`
+쪼이고 점1: 점 = { x: 1 } // error: Type mismatch: expected `점`, got `{ x: 게이숫자 }`
+쪼이고 목록: 리드온리 { [모름]: 모름 } = 점({ x: 1 }) // error: Type mismatch: expected `리드온리 { [모름]: 모름 }`, got `점`
+print(len(점({ x: 1 }))) // error: `len` needs a string or a table, got `점`
+팡팡 (키, 값 in 점({ x: 1 })) {} // error: Only tables and strings can be iterated, got `점`
+print(게이블.키들(점({ x: 1 }))) // error: Type mismatch: expected `리드온리 { [모름]: 모름 }`, got `점`
+점({ x: 1, z: 3 }) // error: No field `z` on `리드온리 { x: 게이숫자 }`
+점({}) // error: Missing fields: `x`
+점() // error: Missing argument 1 of type `리드온리 { x: 게이숫자 }`
+점({ x: "글" }) // error: Type mismatch: expected `게이숫자`, got `"글"`
+print(점({ x: 1 }) == 내것) // error: These can never be equal: `점` and `통장`
+print(점({ x: 1 }) + 1, `${점({ x: 1 })}`) // error: `+` needs two numbers or a string, got `점`
+만약 (점({ x: 1 })) {} // warning: This condition is always true, its type is `점`

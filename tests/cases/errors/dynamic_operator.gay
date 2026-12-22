@@ -1,0 +1,7 @@
+// The result of `+=` must fit both variants, so it is checked before it is stored.
+유형 둘중하나 = { v: 게이숫자 } | { v: 아무거나 }
+게이함수 더하기(p: 둘중하나, d: 아무거나) {
+    p.v += d // runtime error: expected `게이숫자`
+}
+쪼이고 a: { v: 게이숫자 } = { v: 1 }
+더하기(a, "글")

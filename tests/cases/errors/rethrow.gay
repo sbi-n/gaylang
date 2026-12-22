@@ -1,0 +1,8 @@
+// An error still points to where it first happened after passing a `결국`.
+게이함수 안쪽() {
+    error("펑") // runtime error: 펑
+}
+게이함수 바깥() {
+    시도 { 안쪽() } 결국 { print("정리") } // output: 정리
+}
+바깥()

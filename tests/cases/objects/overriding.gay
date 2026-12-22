@@ -1,0 +1,55 @@
+// A method that is written again must work wherever the one of the parent does.
+게익체 도형 {
+    이름(나): 게이문자열
+    넓이(나: 리드온리 도형): 게이숫자
+    크게(나, 배: 게이숫자): 도형
+    겹침(나, 다른: 도형, 여백?: 게이숫자): 게이부울 { 반환 구라 }
+    내부 비밀(나) {}
+}
+게익체 원 확장 도형 {
+    내부 r: 게이숫자
+    원(나, r: 게이숫자) { 나.r = r }
+    이름(나) { 반환 "원" }
+    넓이(나) { 반환 3 * 나.r * 나.r }
+    크게(나, 배) { 반환 원(나.r * 배) }
+}
+print(원(2):크게(2):넓이(), 원(1):이름())
+게익체 네모 확장 도형 {
+    이름(나) { 반환 4 } // error: Type mismatch: expected `게이문자열`, got `4`
+    넓이(나: 네모) { 반환 1 } // error: `넓이` must also work for `리드온리 네모`, like in `도형`
+    크게(나, 배: "두배") { 반환 나 } // error: `크게` does not fit the one of `도형`: expected `(게이숫자) => 도형`, got `("두배") => 도형`
+    겹침(나, 다른: 네모) { 반환 찐 } // error: `겹침` does not fit the one of `도형`: expected `(도형, 게이숫자 | 보추) => 게이부울`, got `(네모) => 게이부울`
+}
+게익체 점 확장 도형 {
+    이름(나, 길게: 게이부울) { 반환 "점" } // error: `이름` does not fit the one of `도형`: expected `() => 게이문자열`, got `(게이부울) => 게이문자열`
+    크게(나) { 반환 나 }
+    겹침(나, 다른: 도형 | 보추, 여백?: 게이숫자 | 게이문자열) { 반환 다른 == 나 }
+}
+쪼이고 도형하나 = 도형() // error: A `도형` cannot be created, because its method `이름` has no body
+쪼이고 점하나 = 점() // error: A `점` cannot be created, because its method `넓이` has no body
+쪼이고 만들기 = 점 // error: A `점` cannot be created, because its method `넓이` has no body
+도형.이름(원(1)) // error: `이름` of `도형` has no body
+쪼이고 길이 = 게이블.바꾸기([1, 2], 도형) // error: A `도형` cannot be created, because its method `이름` has no body
+
+// It can return something more precise, and T can be known.
+게익체 나무 {
+    복사(나): 나무 { 반환 나무() }
+}
+게익체 소나무 확장 나무 {
+    솔방울 = 3
+    복사(나): 소나무 { 반환 소나무({ 솔방울: 나.솔방울 }) }
+}
+쪼이고 방울: 게이숫자 = 소나무():복사().솔방울
+쪼이고 나무하나: 나무 = 소나무()
+print(나무하나:복사().솔방울) // error: `솔방울` does not exist on `나무`
+게익체 비교기<T> {
+    비교(나, 가: T, 나중: T): 게이숫자
+    큰것(나, 가: T, 나중: T) { 만약 (나:비교(가, 나중) > 0) { 반환 가 }; 반환 나중 }
+}
+게익체 숫자비교 확장 비교기<게이숫자> {
+    비교(나, 가, 나중) { 반환 가 - 나중 }
+}
+게익체 글비교 확장 비교기<게이문자열> {
+    비교(나, 가: 게이숫자, 나중: 게이문자열) { 반환 0 } // error: `비교` does not fit the one of `비교기`: expected `(게이문자열, 게이문자열) => 게이숫자`, got `(게이숫자, 게이문자열) => 게이숫자`
+}
+쪼이고 큰것: 게이숫자 = 숫자비교():큰것(1, 5)

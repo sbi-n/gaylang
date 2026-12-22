@@ -1,0 +1,39 @@
+// `...T[]` takes any number of arguments. The functions behind it have to accept that some are missing.
+유형 합함수 = (...수: 게이숫자[]) => 게이숫자
+쪼이고 합: 합함수 = (a, b) => (a ?? 0) + (b ?? 0)
+합(1, "둘") // error: expected `게이숫자`, got `"둘"`
+게이함수 둘(a: 게이숫자, b: 게이숫자): 게이숫자 { 반환 a + b }
+쪼이고 안됨: 합함수 = 둘 // error: Type mismatch
+
+// `(...절대) => 모름` is any function. It cannot be called.
+게이함수 아무<F: (...절대) => 모름>(f: F): F {
+    f() // error: This function cannot be called, because its parameters are not known here
+    반환 f
+}
+아무(둘)(1, 2)
+
+// Defaults for type parameters
+게이함수 빈목록<T: 게이숫자 | 게이문자열 = 게이문자열>(): T[] { 반환 [] }
+쪼이고 글들: 게이문자열[] = 빈목록()
+쪼이고 수들: 게이숫자[] = 빈목록()
+쪼이고 수들둘 = 빈목록<게이숫자, 게이숫자>() // error: Wrong number of type arguments: expected 0 to 1, got 2
+유형 쌍<A, B = A> = { 왼: A, 오른: B }
+쪼이고 쌍하나: 쌍<게이숫자> = { 왼: 1, 오른: 2 }
+
+// A function gets the T of the type it is written for.
+쪼이고 그대로: <T>(x: T) => T = (x) => x
+쪼이고 셋: 게이숫자 = 그대로(3)
+쪼이고 거짓말: <T>(x: T) => T = (x) => 3 // error: expected `T`, got `3`
+
+// If one of several functions is called, the arguments must fit all of them.
+게이함수 고르기(k: 게이부울) {
+    만약 (k) { 반환 (x: 게이숫자) => x + 1 }
+    반환 (x: 게이숫자 | 게이문자열) => "글"
+}
+쪼이고 결과: 게이숫자 | 게이문자열 = 고르기(찐)(1)
+고르기(찐)("a") // error: expected `게이숫자`, got `"a"`
+
+// The remaining parameters as one P
+유형 비동기<F> = F in (...인퍼 P) => 인퍼 R ? (...P) => { 결과: R } : 절대
+쪼이고 b: 비동기<(a: 게이숫자, b: 게이문자열) => 게이부울> = (a, b) => ({ 결과: len(b) > a })
+b(1, 2) // error: expected `게이문자열`, got `2`

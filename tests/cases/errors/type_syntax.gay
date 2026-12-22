@@ -1,0 +1,4 @@
+유형 다 = (1 in 1) // error: Expected `?`
+유형 라 = { [K in "a"]: 1, b: 2 } // error: `[K in ...]` must be alone
+유형 마 = (...x: 게이숫자[], y: 1) => 1 // error: `...` must be the last parameter
+유형 사<A = 게이숫자, B> = A // error: Type parameters without a default must come first

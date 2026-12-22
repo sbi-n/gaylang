@@ -1,0 +1,13 @@
+// Like in Luau, there is no type name for all tables or all functions. These are only what type() returns.
+쪼이고 이름만: 게이블 = {} // error: Cannot find type `게이블`
+게이함수 받기(x: 게이블[]) { } // error: Cannot find type `게이블`
+쪼이고 함수만: 게이함수 = () => 1 // error: Cannot find type `게이함수`
+유형 섞인것 = 게이숫자 | 게이함수 // error: Cannot find type `게이함수`
+
+// Lists and tables with fixed types would let wrong values in.
+쪼이고 번호: 게이숫자[] = [1]
+쪼이고 새는곳: { [아무거나]: 아무거나 } = 번호 // error: Type mismatch
+
+// The spelled-out type has no field types, so using a value checks it at run time.
+쪼이고 표: { [아무거나]: 아무거나 } = { 이름: "철수" }
+쪼이고 이름: 게이문자열 = 표.이름

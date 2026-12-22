@@ -1,0 +1,19 @@
+// The way to an error goes through constructors and methods, and shows what the user wrote.
+게이함수 확인(값: 게이숫자) {
+    만약 (값 < 0) { error(`잔액이 ${값}`) } // runtime error: 잔액이 -5
+    반환 값
+}
+게익체 계좌 {
+    잔액: 게이숫자
+    계좌(나, 잔액: 게이숫자) { 나.잔액 = 확인(잔액) }
+    출금(나, 얼마: 게이숫자) {
+        나.잔액 = 확인(나.잔액 - 얼마) // called from: 계좌.출금
+        반환 나
+    }
+}
+게익체 적금 확장 계좌 {
+    이자 = 확인(1)
+    적금(나) { 계좌(나, 10) }
+}
+print(적금():출금(3).잔액) // output: 7
+print(적금():출금(15).잔액) // called from: <top level>

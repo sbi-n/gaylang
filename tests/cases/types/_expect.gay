@@ -1,0 +1,3 @@
+// `유형 검사 = [확인<같다<A, B>>, ...]` is a compile error if two types are not exactly the same.
+내보내기 유형 같다<A, B> = (<T>() => T in A ? 1 : 2) in (<T>() => T in B ? 1 : 2) ? 찐 : 구라
+내보내기 유형 확인<T: 찐> = T

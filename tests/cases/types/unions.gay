@@ -1,0 +1,36 @@
+// A method that every variant has can be called on the union.
+유형 원 = { 종류: "원", r: 게이숫자, 넓이: (원) => 게이숫자 }
+유형 네모 = { 종류: "네모", w: 게이숫자, 넓이: (네모) => 게이숫자 }
+게이함수 넓이(d: 원 | 네모): 게이숫자 { 반환 d:넓이() }
+print(넓이({ 종류: "원", r: 2, 넓이: (o) => o.r * 3 })) // output: 6
+print(넓이({ 종류: "네모", w: 2, 넓이: (o) => o.w * o.w })) // output: 4
+
+// Optional methods are narrowed like any other field.
+유형 버튼 = { 이름: 게이문자열, 누름?: (버튼) => 보추 }
+게이함수 누르기(b: 버튼) {
+    만약 (b.누름 != 보추) { b:누름() }
+}
+누르기({ 이름: "확인", 누름: (b) => { print(b.이름) } }) // output: 확인
+
+// Code after `결국` only runs if the body finished.
+게이함수 다음(x: 게이숫자 | 보추): 게이숫자 {
+    시도 {
+        만약 (x == 보추) { 반환 0 }
+    } 결국 { print("끝") }
+    반환 x + 1
+}
+print(다음(1))
+// output: 끝
+// output: 2
+
+// The list and the map of a recursive type are told apart, `보추` in the value or not.
+유형 제이슨 = 보추 | 게이부울 | 게이숫자 | 게이문자열 | 제이슨[] | { [게이문자열]: 제이슨 }
+쪼이고 점수들: 제이슨[] = []
+점수들[0] = 1
+쪼이고 자료: { [게이문자열]: 제이슨 } = { 점수: 점수들 }
+print(자료) // output: { 점수: [1] }
+
+// A function type that returns itself is fine as an `아무거나`.
+유형 F = () => F
+게이함수 f(): F { 반환 f }
+쪼이고 g: 아무거나 = f

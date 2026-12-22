@@ -1,0 +1,14 @@
+// "There are no other fields" is only known while the table has a single name.
+유형 손님 = { 이름: 게이문자열, 나이?: 게이숫자 }
+유형 물건 = { 이름: 게이문자열, 나이?: 게이문자열 }
+
+쪼이고 한번 = { 이름: "x" }
+쪼이고 손: 손님 = 한번
+
+쪼이고 두번 = { 이름: "x" }
+쪼이고 a: 손님 = 두번 // error: Type mismatch
+쪼이고 b: 물건 = 두번 // error: Type mismatch
+
+// A list has no named fields, but its `[게이숫자]` part says nothing about them.
+쪼이고 목록 = [1]
+쪼이고 c: { 이름?: 게이문자열 } = 목록 // error: Type mismatch

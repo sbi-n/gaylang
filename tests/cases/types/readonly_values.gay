@@ -1,0 +1,8 @@
+// `리드온리` only exists in the types. The value is a normal table.
+쪼이고 방향들 = 리드온리 ["위", "아래"]
+print(방향들, len(방향들)) // output: ["위", "아래"] 2
+쪼이고 원본 = { 수: 1 }
+쪼이고 보기: 리드온리 { 수: 게이숫자 } = 원본
+원본.수 = 5
+print(보기.수) // output: 5
+print(리드온리 { 가: [1, { 나: 2 }] }) // output: { 가: [1, { 나: 2 }] }

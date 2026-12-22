@@ -1,0 +1,29 @@
+print(1 + 2 * 3) // output: 7
+print((1 + 2) * 3) // output: 9
+print(7 / 2, 7 ~/ 2, -7 ~/ 2) // output: 3.5 3 -4
+print(7 % 3, -7 % 3, 7 % -3) // output: 1 2 -2
+print(2 ** 3 ** 2, -2 ** 2, 2 ** -1) // output: 512 -4 0.5
+print(1 / 0, -1 / 0, 1 / -0) // output: Infinity -Infinity -Infinity
+print(-(-3), 10 - 3 - 2) // output: 3 5
+
+// Constant folding and run-time arithmetic must agree.
+게이함수 계산(a: 게이숫자, b: 게이숫자) {
+    print(a + b, a - b, a * b, a / b, a ~/ b, a % b, a ** b)
+}
+계산(-7, 2) // output: -5 -9 -14 -3.5 -4 1 49
+print(-7 + 2, -7 - 2, -7 * 2, -7 / 2, -7 ~/ 2, -7 % 2, (-7) ** 2) // output: -5 -9 -14 -3.5 -4 1 49
+
+조이고 x = 10
+x += 5
+x -= 3
+x *= 2
+x /= 4
+x **= 2
+x ~/= 5
+x %= 4
+print(x) // output: 3
+
+조이고 여러줄 = 1 +
+    2
+    + 3
+print(여러줄) // output: 6

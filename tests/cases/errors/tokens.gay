@@ -1,0 +1,5 @@
+// These are reported alone, because the rest of the file cannot be read correctly.
+print("안 닫힘) // error: Unclosed string
+쪼이고 d = \ // error: Unknown character
+쪼이고 e = 0b // error: Expected digits after `0b`
+)

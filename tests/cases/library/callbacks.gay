@@ -1,0 +1,57 @@
+// An error in a callback leaves the builtin function and goes to the nearest 처리.
+시도 {
+    게이블.바꾸기([1, 2, 3], (x) => {
+        만약 (x == 2) { error(`${x}에서 멈춤`) }
+        print("들름", x)
+        반환 x
+    })
+} 처리 (e) { print(e) }
+// output: 들름 1
+// output: 2에서 멈춤
+print(게이블.바꾸기([1, 2, 3], (x) => {
+    시도 {
+        만약 (x == 2) { error("안에서 잡음") }
+        반환 x
+    } 처리 (e) {
+        반환 -1
+    } 결국 {
+        print("정리", x)
+    }
+}))
+// output: 정리 1
+// output: 정리 2
+// output: 정리 3
+// output: [1, -1, 3]
+
+// Callbacks inside callbacks
+게이함수 깊이(n: 게이숫자): 게이숫자 {
+    반환 n == 0 && 0 || 게이블.합(게이블.바꾸기([n - 1], (안) => 깊이(안))) + 1
+}
+print(깊이(150)) // output: 150
+시도 { 깊이(1000) } 처리 (e) { print(e) } // output: Too many nested callbacks of builtin functions
+print(깊이(150)) // output: 150
+
+// A callback can change the table. New keys are an error, as in 팡팡.
+쪼이고 목록 = [1, 2, 3]
+게이블.바꾸기(목록, (값, 자리) => { 목록[자리] = 값 * 10 })
+print(목록) // output: [10, 20, 30]
+시도 {
+    게이블.바꾸기(목록, (값) => { 게이블.넣기(목록, 값) })
+} 처리 (e) { print(e) } // output: Keys were added to this table or moved while iterating over it
+시도 {
+    팡팡 (_, 값 in 목록) { 게이블.빼기(목록, 0) }
+} 처리 (e) { print(e) } // output: Keys were added to this table or moved while iterating over it
+// 정렬 works on a copy.
+쪼이고 정렬할것 = [3, 1, 2]
+print(게이블.정렬(정렬할것, (a, b) => { 게이블.비우기(정렬할것); 반환 a - b }), 정렬할것) // output: [1, 2, 3] {}
+
+// Closures and callbacks share variables, and new objects survive the garbage collector.
+조이고 횟수 = 0
+쪼이고 글들 = 게이블.만들기(3000, (i) => { 횟수 += 1; 반환 { 글: `${i}번`, 짝: [`${i}`, "x"] } })
+쪼이고 묶음 = 게이블.묶기(글들, (것) => 게이문자열.자르기(것.글, 0, 1))
+print(횟수, len(글들), 글들[2999], len(묶음), len(묶음["1"] ?? [])) // output: 3000 3000 { 글: "2999번", 짝: ["2999", "x"] } 10 1111
+쪼이고 큰것 = 게이블.최대(글들, (것) => len(것.글) * 10000 + tonumber(것.짝[0])!)
+print(큰것) // output: { 글: "2999번", 짝: ["2999", "x"] }
+
+// A builtin function as a callback of another one
+print(게이블.바꾸기([[3, 1], [2]], 게이블.합), 게이블.줄이기([3, 9, 2], 수학.최대, 0), 게이블.바꾸기([1, 찐], tostring)) // output: [4, 2] 9 ["1", "찐"]

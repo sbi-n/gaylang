@@ -1,0 +1,14 @@
+쪼이고 시작 = time()
+sleep(0.05)
+print(time() - 시작 > 0.04)
+// output: 찐
+
+// There is nothing to wait for.
+sleep(-100)
+sleep(0 / 0)
+print(time() - 시작 < 50)
+// output: 찐
+
+쪼이고 모르는것: 아무거나 = sleep
+시도 { 모르는것("1") } 처리 (e) { print(e) }
+// output: Wrong argument 1 for `sleep`: expected `게이숫자`, got "1" (`게이문자열`)

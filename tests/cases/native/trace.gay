@@ -1,0 +1,14 @@
+// The trace shows every call, no matter how it ran.
+@게이티브 게이함수 바닥(n: 게이숫자, x: 아무거나): 게이숫자 {
+    팡팡 (조이고 i = 0; i < n; i += 1) { n += i % 2 }
+    반환 n * x // runtime error: `*` needs numbers, got "글"
+}
+게이함수 가운데(n: 게이숫자): 게이숫자 {
+    팡팡 (조이고 i = 0; i < 1; i += 1) { n += i }
+    반환 바닥(n, "글") + 1 // called from: 가운데
+}
+@게이티브 게이함수 위(n: 게이숫자): 게이숫자 {
+    팡팡 (조이고 i = 0; i < 1; i += 1) { n += i }
+    반환 가운데(n) + 1 // called from: 위
+}
+print(위(1)) // called from: <top level>

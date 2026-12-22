@@ -1,0 +1,19 @@
+// input: 철수
+// input: 20
+// input:
+// input: 마지막 줄
+쪼이고 이름 = input("이름: ") ?? "손님"
+쪼이고 나이 = tonumber(input("나이: ")) ?? 0
+print(`${이름}, 내년에 ${나이 + 1}살`)
+// output: 이름: 나이: 철수, 내년에 21살
+
+// An empty line is a line. After the last one there is only 보추.
+팡팡 (조이고 줄 = input(); 줄 != 보추; 줄 = input()) { print([줄]) }
+// output: [""]
+// output: ["마지막 줄"]
+print(input(), input("더? "))
+// output: 더? 보추 보추
+
+쪼이고 모르는것: 아무거나 = input
+시도 { 모르는것(3) } 처리 (e) { print(e) }
+// output: Wrong argument 1 for `input`: expected `게이문자열`, got 3 (`게이숫자`)

@@ -1,0 +1,91 @@
+// What a declaration cannot contain
+게익체 동물 {
+    이름 = "이름"
+    내부 비밀 = 1
+    소리(나): 게이문자열 { 반환 "..." }
+    내부 숨기(나) {}
+    도감() { 반환 "도감" }
+    이름 = "또" // error: `이름` is already declared in this `게익체`
+    소리(나) { 반환 "또" } // error: `소리` is already declared in this `게익체`
+}
+게익체 고양이 확장 동물 {
+    이름 = "나비" // error: `동물` already has a field `이름`
+    비밀 = 2 // error: `동물` already has a field `비밀` that is `내부`
+    소리 = "야옹" // error: `동물` already has a method `소리`
+    숨기(나) {} // error: `동물` already has a method `숨기` that is `내부`
+    도감(나) { 반환 "나" } // error: `도감` cannot have the parameter `나`, like in `동물`
+    내부 게으름(나) {}
+}
+게익체 강아지 확장 동물 {
+    소리() { 반환 "멍" } // error: `소리` needs the parameter `나`, like in `동물`
+}
+게익체 토끼 확장 동물 {
+    내부 소리(나) { 반환 "깡총" } // error: `소리` cannot be `내부`, because everyone can call it on a `동물`
+}
+게익체 이름안바꿈 확장 토끼 {
+    동물(나) {} // error: `동물` is the name of the parent, so a method cannot have it
+    토끼() {} // error: `토끼` is the name of the parent, so a method cannot have it
+}
+게익체 생성자둘 {
+    생성자둘(나) {}
+    생성자둘(나, 값: 게이숫자) {} // error: A `게익체` can only have one constructor
+}
+게익체 나없음 {
+    나없음(값: 게이숫자) {} // error: The first parameter of a constructor must be `나`
+}
+게익체 결과타입 {
+    결과타입(나): 게이숫자 {} // error: A constructor returns nothing
+}
+게익체 자기타입 {
+    자기타입<T>(나, 값: T) {} // error: A constructor cannot have type parameters
+}
+게익체 몸통없음 {
+    몸통없음(나) // error: A constructor needs a body
+}
+게익체 값반환 {
+    값반환(나) { 반환 3 } // error: A constructor returns nothing
+}
+게익체 나바꿈 {
+    나바꿈(나) { 나 = 나바꿈() } // error: `나` always stays the object that this constructor fills in
+}
+게익체 메서드들 {
+    몸통없음() // error: `몸통없음` needs a body
+    내부 몸통없는비밀(나): 보추 // error: `몸통없는비밀` needs a body, because no other `게익체` can write what is `내부`
+    타입없음(나) // error: `타입없음` needs a return type, because it has no body
+    선택(나?) {} // error: `나` cannot be left out
+    남(나: 동물) {} // error: `나` is always `메서드들` here
+    읽기만(나: 리드온리 메서드들) { 반환 1 }
+}
+
+// What it can extend
+게익체 자기 확장 자기 {} // error: `자기` cannot extend itself
+게익체 아래것 확장 아래 {} // error: `아래` is not known yet
+게익체 아래 {}
+게익체 숫자 확장 게이숫자 {} // error: `게이숫자` is not a `게익체`
+유형 별명 = 동물
+게익체 별명것 확장 별명 {} // error: `별명` is not a `게익체`
+게익체 없는것 확장 없음 {} // error: Cannot find type `없음`
+게익체 잠긴것 { 내부 잠긴것(나) {} }
+게익체 연것 확장 잠긴것 {} // error: `잠긴것` cannot be extended, because its constructor is `내부`
+연것()
+게익체 상자<T> { 값: T }
+게익체 인자없음 확장 상자 {} // error: Wrong number of type arguments for `상자`: expected 1, got 0
+게익체 인자많음 확장 동물<게이숫자> {} // error: Wrong number of type arguments for `동물`: expected 0, got 1
+
+// Only at the top level of a file, and only once
+게이함수 안쪽() {
+    게익체 안 {} // error: A `게익체` can only be declared at the top level of a file
+}
+만약 (찐) {
+    게익체 조건안 {} // error: A `게익체` can only be declared at the top level of a file
+}
+게익체 두번 {}
+게익체 두번 {} // error: `두번` is already declared in this block
+쪼이고 게이숫자들: 게익체[] = [] // error: Cannot find type `게익체`
+
+// A name can only be used below its declaration, except as a type.
+게이함수 위에서(d: 나중것) { 반환 d.값 } // error: The type of `값` is not known yet
+print(나중것()) // error: Cannot find name `나중것`
+게익체 나중것 { 값 = 1 }
+print(위에서(나중것()))
+나중것 = 동물 // error: Cannot assign to the `게익체` `나중것`

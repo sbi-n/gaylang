@@ -1,0 +1,2 @@
+가져오기 { 비밀 } "./_math" // error: does not export `비밀`
+가져오기 { x } "./없는파일" // error: Cannot find file

@@ -1,0 +1,148 @@
+// Small functions are put in the place of the calls to them. They must behave as if they were called.
+게이함수 보이기(이름: 게이문자열, 값: 게이숫자): 게이숫자 {
+    print(이름, 값)
+    반환 값
+}
+
+// Arguments are evaluated once, from left to right. A missing one is 보추.
+게이함수 빼기(a: 게이숫자, b?: 게이숫자): 게이숫자 { 반환 a - (b ?? 100) }
+팡팡 (조이고 i = 1; i <= 2; i += 1) {
+    print(빼기(보이기("왼쪽", i * 10), 보이기("오른쪽", i)), 빼기(i))
+}
+// output: 왼쪽 10
+// output: 오른쪽 1
+// output: 9 -99
+// output: 왼쪽 20
+// output: 오른쪽 2
+// output: 18 -98
+
+// Changing a parameter does not change the variable of the caller.
+게이함수 반으로(n: 게이숫자): 게이숫자 {
+    조이고 횟수 = 0
+    앙앙 (찐) {
+        만약 (n < 1) { 반환 횟수 }
+        n /= 2
+        횟수 += 1
+    }
+}
+팡팡 (조이고 n = 1; n < 100; n *= 5) { print(n, 반으로(n)) }
+// output: 1 1
+// output: 5 3
+// output: 25 5
+
+// Every call has its own variables.
+게이함수 세는함수(처음: 게이숫자): () => 게이숫자 {
+    조이고 수 = 처음
+    반환 () => { 수 += 1; 반환 수 }
+}
+쪼이고 하나 = 세는함수(0)
+쪼이고 백 = 세는함수(100)
+print(하나(), 하나(), 백(), 하나()) // output: 1 2 101 3
+쪼이고 함수들: (() => 게이숫자)[] = []
+팡팡 (조이고 i = 0; i < 3; i += 1) { 함수들[i] = 세는함수(i * 10) }
+팡팡 (_, 함수 in 함수들) { print(함수(), 함수()) }
+// output: 1 2
+// output: 11 12
+// output: 21 22
+
+// A local function shares its variables with the code around it.
+게이함수 통계(목록: 게이숫자[]): 게이문자열 {
+    조이고 합 = 0
+    조이고 최고 = 목록[0]!
+    쪼이고 보기 = (x: 게이숫자) => {
+        합 += x
+        만약 (x > 최고) { 최고 = x }
+    }
+    팡팡 (_, x in 목록) {
+        보기(x)
+        합 += 1000
+    }
+    보기(-합)
+    반환 `${합} ${최고}`
+}
+print(통계([3, 9, 2])) // output: 0 9
+
+// A function that is passed on can use the variables of a loop around the call.
+게이함수 더하기<T>(목록: T[], 값: (x: T) => 게이숫자): 게이숫자 {
+    조이고 합 = 0
+    팡팡 (_, x in 목록) { 합 += 값(x) }
+    반환 합
+}
+팡팡 (조이고 k = 1; k <= 3; k += 1) {
+    print(더하기([1, 2, 3], (x) => { 만약 (x == 2) { k += 1 }; 반환 x * k }), k)
+}
+// output: 11 2
+// output: 23 4
+print(더하기(["가", "나다"], (글) => len(글)), 더하기([1, 2], () => 보이기("부름", 7)))
+// output: 부름 7
+// output: 부름 7
+// output: 3 14
+
+// An error leaves the function, and its 결국 runs.
+게이함수 조심(n: 게이숫자): 게이문자열 {
+    시도 {
+        만약 (n == 1) { error("하나") }
+        만약 (n == 2) { 반환 "둘" }
+        만약 (n == 3) { error({ 코드: n }) }
+    } 처리 (e) {
+        만약 (type(e) == "게이블") { error(e) }
+        반환 `잡음: ${e}`
+    } 결국 {
+        print("결국", n)
+    }
+    반환 "끝"
+}
+팡팡 (조이고 i = 0; i < 4; i += 1) {
+    시도 { print(조심(i)) } 처리 (e) { print("밖에서", e) }
+}
+// output: 결국 0
+// output: 끝
+// output: 결국 1
+// output: 잡음: 하나
+// output: 결국 2
+// output: 둘
+// output: 결국 3
+// output: 밖에서 { 코드: 3 }
+
+// A recursive function is put into itself once.
+게이함수 피보(n: 게이숫자): 게이숫자 { 반환 n < 2 && n || 피보(n - 1) + 피보(n - 2) }
+게이함수 탑(높이: 게이숫자, 에서: 게이문자열, 로: 게이문자열, 거쳐: 게이문자열): 게이문자열 {
+    만약 (높이 == 0) { 반환 "" }
+    반환 탑(높이 - 1, 에서, 거쳐, 로) + 에서 + 로 + " " + 탑(높이 - 1, 거쳐, 로, 에서)
+}
+게이함수 짝수(n: 게이숫자): 게이부울 {
+    쪼이고 홀수 = (m: 게이숫자): 게이부울 => m != 0 && 짝수(m - 1)
+    반환 n == 0 || 홀수(n - 1)
+}
+print(피보(15), 짝수(10), 짝수(7)) // output: 610 찐 구라
+print(게이문자열.다듬기(탑(2, "가", "다", "나"))) // output: 가나 가다 나다
+
+// The value of a variable is read when the function runs.
+조이고 배수 = 2
+게이함수 곱하기(x: 게이숫자): 게이숫자 { 반환 x * 배수 }
+팡팡 (조이고 i = 0; i < 3; i += 1) {
+    print(곱하기(10))
+    배수 += 1
+}
+// output: 20
+// output: 30
+// output: 40
+
+// Conditions that are computed by functions
+게이함수 사이(x: 게이숫자, 처음: 게이숫자, 끝: 게이숫자): 게이부울 { 반환 처음 <= x && x < 끝 }
+게이함수 글자인가(x: 게이숫자 | 게이문자열) { 반환 type(x) == "게이문자열" }
+팡팡 (_, x in [1, "a", 5, 9]) {
+    만약 (글자인가(x)) { print("글", x) } 또는 (!사이(x, 2, 8) || 사이(x, 9, 10)) { print("밖", x) } 그 외 { print("안", x) }
+}
+// output: 밖 1
+// output: 글 a
+// output: 안 5
+// output: 밖 9
+
+// A value of the type 아무거나 is still checked.
+쪼이고 모르는값들: 아무거나[] = [4, "넷"]
+팡팡 (_, 값 in 모르는값들) {
+    시도 { print(곱하기(값)) } 처리 (e) { print(e) }
+}
+// output: 20
+// output: Type mismatch: expected `게이숫자`, got "넷" (`게이문자열`)

@@ -1,0 +1,21 @@
+// How a 게익체 is written
+게익체 다 : 가 {} // error: Expected `{`
+게익체 라(가) {} // error: Expected `{`
+게익체 마 확장 가, 나라 {} // error: A `게익체` can only extend one other
+게익체 사 {
+    게이함수 함수(나) {} // error: A method is written without `게이함수`
+    쪼이고 상수 = 1 // error: A field is written without `쪼이고`
+    조이고 변수 = 1 // error: A field is written without `조이고`
+    타입없음 // error: The field `타입없음` needs a type or a value
+    한줄 = 1 두줄 = 2 // error: Expected the field to end here
+    몸통(나): 게이숫자 => 1 // error: The body of a method is written in `{ ... }`
+    리드온리 메서드(나) {} // error: A method cannot be `리드온리`
+    // Words that only mean something here can still be names.
+    확장 = 1
+    내부 내부 = 2
+    내부 리드온리 응 = 3
+    값, = 5 // error: The field `값` needs a type or a value
+}
+쪼이고 아 = 게익체 {} // error: A `게익체` is not a value
+게이함수 카(x: 모름) { 반환 x in 게익체 } // error: `게익체` is not the name of one
+게익체 {} // error: Expected a name for the `게익체`

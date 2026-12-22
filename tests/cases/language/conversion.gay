@@ -1,0 +1,15 @@
+// `tonumber` reads what the source also accepts. Anything else is `보추`.
+print(tonumber("12"), tonumber(" -3.5 "), tonumber("1e3"), tonumber("0xFF"), tonumber("-0b101")) // output: 12 -3.5 1000 255 -5
+print(tonumber(""), tonumber("12개"), tonumber("--1"), tonumber("0x"), tonumber("0b2")) // output: 보추 보추 보추 보추 보추
+print(tonumber("NaN"), tonumber("Infinity"), tonumber("-inf"), tonumber("1e999")) // output: 보추 보추 보추 보추
+print(tonumber("1e-400"), tonumber("5e-324"), tonumber("0e999"), tonumber(".5"), tonumber("1e"), tonumber("+ 1")) // output: 보추 5e-324 0 0.5 보추 보추
+print(tonumber(7), tonumber(찐), tonumber([1])) // output: 7 보추 보추
+쪼이고 나이 = tonumber("20") ?? 0
+print(나이 + 1) // output: 21
+
+print(tostring(1.5) + tostring(찐) + tostring(보추) + tostring("글")) // output: 1.5찐보추글
+print(tostring({ 이름: "철수" }), len(tostring([1, 2]))) // output: { 이름: "철수" } 6
+
+// Both are values too.
+쪼이고 바꾸기: (모름) => 게이숫자 | 보추 = tonumber
+print(바꾸기("3"), tostring(tostring)) // output: 3 <게이함수 tostring>

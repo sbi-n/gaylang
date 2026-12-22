@@ -1,0 +1,28 @@
+// Objects in types, used wrongly
+게익체 사람 {
+    이름 = "이름"
+    리드온리 나이 = 1
+    내부 비밀 = 1
+    인사(나) { 반환 나.이름 }
+}
+게익체 상자<T> { 값: T }
+쪼이고 비밀열쇠: 키오브 사람 = "비밀" // error: Type mismatch: expected `"이름" | "나이"`, got `"비밀"`
+쪼이고 인사열쇠: 키오브 사람 = "인사" // error: Type mismatch: expected `"이름" | "나이"`, got `"인사"`
+쪼이고 비밀: 사람["비밀"] = 1 // error: No field `비밀` on `사람`
+쪼이고 인사: 사람["인사"] = 1 // error: No field `인사` on `사람`
+쪼이고 없음: 사람["없음"] = 1 // error: No field `없음` on `사람`
+유형 둘다 = 사람 & 상자<게이숫자> // error: No value can be both `사람` and `상자<게이숫자>`
+유형 섞임 = 사람 & { 이름: 게이문자열 } // error: No value can be both `사람` and `{ 이름: 게이문자열 }`
+쪼이고 표: { [K in 키오브 사람]: 사람[K] } = 사람() // error: Type mismatch: expected `{ 이름: 게이문자열, 리드온리 나이: 1 }`, got `사람`
+표.나이 = 3 // error: This is `리드온리`, so it cannot be changed
+쪼이고 값: 사람 = 보추 // error: Type mismatch: expected `사람`, got `보추`
+쪼이고 함수: 사람 = 사람 // error: Type mismatch: expected `사람`, got `(리드온리 { 이름: 게이문자열 | 보추, 나이: 1 | 보추 } | 보추) => 사람`
+쪼이고 열쇠: 게이문자열 = "이름"
+print(사람()[열쇠]) // error: `게이문자열` is not the name of a field of `사람`
+사람()["비밀"] = 3 // error: `"비밀"` is not the name of a field of `사람`
+쪼이고 짝: { 누구: 사람 } = { 누구: { 이름: "글", 나이: 3 } } // error: Type mismatch: expected `사람`, got `{ 이름: 게이문자열, 나이: 게이숫자 }`
+쪼이고 필드가내부: { [모름]: 모름 } = 사람() // error: Type mismatch: expected `{ [모름]: 모름 }`, got `사람`
+쪼이고 문자열: 게이문자열 = 사람() // error: Type mismatch: expected `게이문자열`, got `사람`
+게이함수 싸기<T: 사람>(값: T): T { 반환 값 }
+싸기({ 이름: "글", 나이: 1 }) // error: `{ 이름: 게이문자열, 나이: 게이숫자 }` does not satisfy the bound `사람` of `T`
+싸기(상자({ 값: 1 })) // error: `상자<게이숫자>` does not satisfy the bound `사람` of `T`

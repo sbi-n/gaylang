@@ -1,0 +1,39 @@
+// Finds a good move by looking a few moves ahead
+가져오기 { 판, 수 } "./board"
+
+쪼이고 체크메이트 = 100000
+
+// The moves that take the most come first, because then the search can often stop early.
+게이함수 차례대로(판: 판): 수[] {
+    반환 게이블.정렬(판:수들(), (a, b) => 판:잡는값(b) - 판:잡는값(a))
+}
+
+// What the side to move can reach if both play their best. It already gets 바닥 with an earlier move. If it could get 한계 here,
+// the other side would not let it come this far. So nothing outside of these two matters.
+게이함수 내다보기(판: 판, 깊이: 게이숫자, 바닥: 게이숫자, 한계: 게이숫자): 게이숫자 {
+    만약 (판:끝났나()) {
+        반환 판:체크인가() && -체크메이트 - 깊이 || 0 // a quick checkmate is better than a slow one
+    }
+    만약 (깊이 == 0) { 반환 판:점수() }
+
+    조이고 최고 = 바닥
+    팡팡 (_, 수 in 차례대로(판)) {
+        최고 = 수학.최대(최고, -내다보기(판:두기(수), 깊이 - 1, -한계, -최고))
+        만약 (최고 >= 한계) { 중단 }
+    }
+    반환 최고
+}
+
+// The best move, or 보추 if there is none
+내보내기 게이함수 고르기(판: 판, 깊이: 게이숫자): 수 | 보추 {
+    조이고 최고 = -수학.무한
+    조이고 고른수: 수 | 보추 = 보추
+    팡팡 (_, 수 in 차례대로(판)) {
+        쪼이고 점수 = -내다보기(판:두기(수), 깊이 - 1, -수학.무한, -최고)
+        만약 (점수 > 최고) {
+            최고 = 점수
+            고른수 = 수
+        }
+    }
+    반환 고른수
+}

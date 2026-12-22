@@ -1,0 +1,20 @@
+쪼이고 표: { [게이문자열]: 게이숫자 } = { 가: 1, 나: 2 }
+팡팡 (키, 값 in 표) { 표[키] = 값 + 1 }
+print(표) // output: { 가: 2, 나: 3 }
+
+// Leaving the loop right after adding a key is fine.
+팡팡 (키 in 표) { 표[키 + "!"] = 0; 중단 }
+print(len(표)) // output: 3
+
+쪼이고 목록 = [1, 2, 3]
+시도 {
+    팡팡 (_, 값 in 목록) { 목록[len(목록)] = 값 }
+} 처리 (e) {
+    print(e, len(목록)) // output: Keys were added to this table or moved while iterating over it 4
+}
+
+// Deleting and adding again also adds.
+팡팡 (키, 값 in 표) { // runtime error: Keys were added to this table or moved while iterating over it
+    표[키] = 보추
+    표[키] = 값
+}

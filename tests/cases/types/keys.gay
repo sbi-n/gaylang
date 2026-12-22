@@ -1,0 +1,24 @@
+// A key that may be the name of a field can reach that field.
+유형 섞임 = { 이름: 게이문자열, [게이문자열]: 게이숫자 }
+게이함수 쓰기<K: 게이문자열>(t: 섞임, k: K) { t[k] = 1 } // error: Type mismatch
+게이함수 읽기<K: 게이문자열>(t: 섞임, k: K): 게이숫자 { 반환 t[k] ?? 0 } // error: got `논널러블<
+
+유형 키 = "이름" | "나이"
+게이함수 만들기(k: 키): 게이문자열 {
+    쪼이고 t = { 이름: "가", [k]: 1 }
+    반환 t.이름 // error: Type mismatch
+}
+
+게이함수 모르는키(t: { [모름]: 게이숫자 }, k: 모름) {
+    t[k] = 1 // error: Cannot use a `모름` key
+}
+
+// One dynamic value cannot fit two different variants.
+유형 둘중하나 = { v: 게이숫자 } | { v: 게이문자열 }
+게이함수 넣기(p: 둘중하나, d: 아무거나) {
+    p.v = d // error: No value fits every variant
+}
+유형 목록이나표 = 게이숫자[] | { [게이문자열]: 게이숫자 }
+게이함수 아무키(p: 목록이나표, k: 아무거나) {
+    p[k] = 5 // error: Cannot use a `아무거나` key
+}

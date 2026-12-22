@@ -1,0 +1,5 @@
+유형 가 = 인퍼 U // error: `인퍼` only works in the pattern of a condition
+유형 라 = 타입오브 마 // error: `마`
+쪼이고 마 = 1
+게이함수 바(x: 게이숫자): y in 게이숫자 { 반환 찐 } // error: `y` is not a parameter of this function
+유형 사 = 키오브 없는유형 // error: `없는유형`

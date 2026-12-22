@@ -1,0 +1,14 @@
+쪼이고 a = 1 쪼이고 z = 2 // error: Expected the statement to end here
+만약 (a = 1) {} // error: Cannot assign inside a condition
+만약 (a == ) {} // error: Expected an expression
+1 + 1 // error: This expression does nothing
+내보내기 조이고 b = 1 // error: Cannot export
+그 외 {} // error: without a preceding `만약`
+만약 (찐) {} 그 외 만약 (찐) {} // error: `만약` cannot follow `그 외`
+게이함수 기본(수: 게이숫자 = 1) {} // error: A parameter cannot have a default value
+게이함수 나머지(...수들) {} // error: `...` only works in types
+쪼이고 목록 = [...[1]] // error: `...` only works in types
+쪼이고 표 = { ...{} } // error: `...` only works in types
+쪼이고 둘 = { 가: 1 2 } // error: Expected `,` or `}`
+쪼이고 { 나 } = { 나: 1 } // error: A table cannot be taken apart here
+가져오기 "./파일" // error: Expected `{`

@@ -1,0 +1,2 @@
+유형 게이숫자 = 게이문자열 // error: `게이숫자` is a name of the language
+유형 게이블 = 게이숫자[] // error: `게이블` is a name of the language

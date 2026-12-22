@@ -1,0 +1,113 @@
+// Nobody can see an object before all of its fields have a value.
+게익체 동물 {
+    이름: 게이문자열
+    리드온리 번호: 게이숫자
+    별명?: 게이문자열
+    동물(나, 이름: 게이문자열) {
+        나:소개() // error: `나` cannot be used before these fields have a value: `이름`, `번호`
+        만약 (이름 == "") {
+            나.이름 = "이름 없음"
+        }
+        print(나.이름) // error: `이름` has no value yet
+        print(나.별명)
+        나.이름 += "!" // error: `이름` has no value yet
+        나.번호 = 1
+    }
+    소개(나) { print(나.이름) }
+}
+
+게익체 나쁜동물 {
+    이름: 게이문자열
+    크기: 게이숫자
+    나쁜동물(나, 있음: 게이부울) {
+        만약 (있음) { 나.이름 = "ㄱ"; 나.크기 = 1; 반환 }
+        나.이름 = "ㄴ"
+        만약 (!있음) { 반환 } // error: The constructor cannot end before these fields have a value: `크기`
+        나.크기 = 2
+    }
+}
+
+// Every way that ends counts, but a thrown error creates no object.
+게익체 까다로운것 {
+    값: 게이숫자
+    까다로운것(나, 값: 게이숫자) {
+        만약 (값 < 0) { error("음수") }
+        또는 (값 == 0) { 나.값 = 1 }
+        그 외 { 나.값 = 값 }
+        나:확인()
+    }
+    확인(나) {}
+}
+게익체 반복 {
+    값: 게이숫자
+    반복(나) {
+        팡팡 (조이고 i = 0; i < 3; i += 1) { 나.값 = i }
+    } // error: The constructor cannot end before these fields have a value: `값`
+}
+게익체 시도하는것 {
+    값: 게이숫자
+    시도하는것(나) {
+        시도 { 나.값 = tonumber("3")! } 처리 (e) { print(e) }
+    } // error: The constructor cannot end before these fields have a value: `값`
+}
+
+// The fields of the parent come after the own ones.
+게익체 고양이 확장 동물 {
+    무늬: 게이문자열
+    고양이(나, 무늬: 게이문자열) {
+        print(나.이름) // error: `이름` belongs to `동물`, so it has no value before `동물(나, ...)`
+        나.이름 = "나비" // error: `이름` belongs to `동물`, so it has no value before `동물(나, ...)`
+        동물(나, "나비") // error: `동물(나, ...)` cannot be called before these fields have a value: `무늬`
+        나.무늬 = 무늬
+        나:소개()
+    }
+}
+게익체 강아지 확장 동물 {
+    강아지(나, 무늬: 게이문자열) {
+        만약 (무늬 == "점박이") { 동물(나, 무늬) }
+    } // error: The constructor cannot end before `동물(나, ...)`
+}
+게익체 토끼 확장 동물 {
+    토끼(나) {
+        동물(나, "토끼")
+        동물(나, "산토끼") // error: `동물(나, ...)` was already called
+    }
+}
+게익체 여우 확장 동물 {
+    여우(나) {
+        쪼이고 나중 = () => 나.이름 // error: `나` cannot be used before `동물(나, ...)`
+        쪼이고 목록 = [나] // error: `나` cannot be used before `동물(나, ...)`
+        동물(나) // error: Missing argument 2 of type `게이문자열`
+        print(나중())
+    }
+}
+게익체 늑대 확장 동물 {
+    늑대(나) { 동물("늑대") } // error: The constructor cannot end before `동물(나, ...)`
+    다시(나) { 동물(나, "다른 늑대") } // error: `동물(나, ...)` only works directly inside of the constructor `늑대(나, ...)`
+}
+게익체 산 확장 고양이 {
+    산(나) { 동물(나, "산") } // error: `산` does not directly extend `동물`
+}
+
+// A closure is not part of the constructor, because it may run at any time.
+게익체 상자 {
+    값: 게이숫자
+    리드온리 열쇠 = 1
+    상자(나) {
+        쪼이고 넣기 = () => { 나.값 = 1 } // error: `나` cannot be used before these fields have a value: `값`
+        나.값 = 2
+        쪼이고 바꾸기 = () => { 나.열쇠 = 1 } // error: `열쇠` is `리드온리`, so only the constructor of `상자` can set it
+        넣기()
+        바꾸기()
+    }
+}
+
+// Without a constructor, every field needs to come from somewhere.
+게익체 빠짐 {
+    내부 비밀: 게이숫자 // error: `비밀` needs a value, because a table for `빠짐({ ... })` cannot have a field that is `내부`
+    공개: 게이숫자
+}
+게익체 자식 확장 동물 {
+    크기: 게이숫자 // error: `크기` needs a value, because the constructor of `동물` does not know it
+    무게?: 게이숫자
+}

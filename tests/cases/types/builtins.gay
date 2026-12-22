@@ -1,0 +1,4 @@
+쪼이고 지금: 게이숫자 = time()
+time(1) // error: Too many arguments: expected at most 0
+len() // error: `len` needs one argument, got 0
+print = 1 // error: Cannot assign to the builtin `print`

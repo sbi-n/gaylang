@@ -1,0 +1,27 @@
+// A table that can hold anything
+쪼이고 표: { [아무거나]: 아무거나 } = { 이름: "철수", [1]: [2, { a: 3 }] }
+print(type(표) == "게이블", 표.이름, 표[1][1].a) // output: 찐 철수 3
+
+// A dynamic value is known to be such a table if it is a table at all.
+게이함수 꺼내기(x: 아무거나): 아무거나 {
+    쪼이고 t: { [아무거나]: 아무거나 } = x
+    반환 t.이름
+}
+print(꺼내기(표)) // output: 철수
+시도 { 꺼내기(1) } 처리 (이유) { print(이유) } // output: Type mismatch: expected `{ [아무거나]: 아무거나 }`, got 1 (`게이숫자`)
+
+// A name for 아무거나 and the result of a generic function mean the same type.
+유형 값 = 아무거나
+유형 아무표 = { [값]: 값 }
+게이함수 복사<K, V>(t: { [K]: V }): { [K]: V } {
+    쪼이고 새것: { [K]: V } = {}
+    팡팡 (k, v in t) { 새것[k] = v }
+    반환 새것
+}
+쪼이고 사본: 아무표 = 복사(표)
+사본.이름 = "영희"
+print(표.이름, 사본.이름) // output: 철수 영희
+
+유형 이름표 = { 이름: 게이문자열 } & 아무표
+쪼이고 섞임: 이름표 = { 이름: "가", 나이: 3 }
+print(len(섞임.이름), 섞임.나이) // output: 1 3

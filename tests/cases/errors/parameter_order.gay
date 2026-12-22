@@ -1,0 +1,3 @@
+게이함수 처음(a?: 게이숫자, b: 게이숫자) {} // error: must come before
+쪼이고 f: (a?: 게이숫자, b: 게이숫자) => 보추 = (a, b) => 보추 // error: must come before
+게이함수 괜찮음(a: 게이숫자, b?: 게이숫자, c?: 게이숫자) {}

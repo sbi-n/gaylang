@@ -1,0 +1,20 @@
+# 주석 // error: There is no attribute `#주석`
+#게이티브 {
+    크기: 3, // error: `#게이티브` has no option `크기`
+    사용: 1, // error: `사용` needs `찐` or `구라`
+}
+#게이티브 // error: `#게이티브` is given twice
+@게이티브 @게이티브 게이함수 가() {} // error: `@게이티브` is given twice
+@native { 사용: 찐 } 게이함수 나() {} // error: There is no attribute `@native`
+@게이티브 { 안쪽 } 게이함수 라() {} // error: `안쪽` needs `찐` or `구라`
+@게이티브 쪼이고 마 = 3 // error: An attribute needs a function
+@게이티브 조이고 바: 보추 // error: An attribute needs a function
+@[native] 게이함수 사() {} // error: Expected the name of an attribute
+게익체 아 { @게이티브 x: 게이숫자 = 1 } // error: An attribute needs a function
+쪼이고 자 = @게이티브 3 // error: An attribute needs a function
+내보내기 @게이티브 게이함수 차() {} // error: An attribute comes before `내보내기`
+@게이티브 print(1) // error: An attribute must stand before a function
+@게이티브
+{ } // error: An attribute must stand before a function
+#게이티브 // error: An attribute with `#` must be at the top of the file
+게이함수 카(@게이티브 x: 게이숫자) {} // error: Expected a parameter name

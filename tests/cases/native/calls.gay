@@ -1,0 +1,59 @@
+// Functions with and without machine code call each other in every combination.
+@게이티브 게이함수 더하기(a: 게이숫자, b?: 게이숫자, c?: 게이숫자): 게이숫자 { 반환 a + (b ?? 10) + (c ?? 100) }
+게이함수 느린더하기(a: 게이숫자, b?: 게이숫자): 게이숫자 { 반환 더하기(a, b) + 더하기(a) }
+@게이티브 게이함수 섞기(n: 게이숫자): 게이숫자 { 반환 느린더하기(n) + 느린더하기(n, 1) + 더하기(n, 1, 1) }
+print(더하기(1), 더하기(1, 2), 더하기(1, 2, 3), 섞기(1)) // output: 111 103 6 438
+
+@게이티브 게이함수 홀수인가(n: 게이숫자, 짝: 아무거나): 아무거나 { 만약 (n == 0) { 반환 구라 } 반환 짝(n - 1, 홀수인가) }
+게이함수 짝수인가(n: 게이숫자, 홀: 아무거나): 아무거나 { 만약 (n == 0) { 반환 찐 } 반환 홀(n - 1, 짝수인가) }
+print(홀수인가(1001, 짝수인가), 짝수인가(1001, 홀수인가)) // output: 찐 구라
+
+// Too few and too many arguments, if the types do not tell
+@게이티브 게이함수 넷(a: 아무거나, b: 아무거나, c: 아무거나, d: 아무거나): 아무거나 { 반환 [a ?? "없음", b ?? "없음", c ?? "없음", d ?? "없음"] }
+쪼이고 아무넷: 아무거나 = 넷
+@게이티브 게이함수 부르기(f: 아무거나) { print(f(), f(1), f(1, 2, 3), f(1, 2, 3, 4, 5, 6)) }
+부르기(아무넷)
+// output: ["없음", "없음", "없음", "없음"] [1, "없음", "없음", "없음"] [1, 2, 3, "없음"] [1, 2, 3, 4]
+시도 { 부르기(3) } 처리 (e) { print(e) } // output: This value cannot be called: 3
+쪼이고 숫자만: 아무거나 = 더하기
+@게이티브 게이함수 틀리게(f: 아무거나) { 반환 f("가") }
+시도 { 틀리게(숫자만) } 처리 (e) { print(e) } // output: Wrong argument 1 for `더하기`: expected `게이숫자`, got "가" (`게이문자열`)
+
+// Captured variables are shared, also with functions that the interpreter runs.
+@게이티브 게이함수 세는것() {
+    조이고 n = 0
+    반환 {
+        늘리기: @게이티브 () => { n += 1; 반환 n },
+        정하기: @게이티브 { 사용: 구라 } (값: 게이숫자) => { n = 값 },
+    }
+}
+쪼이고 가 = 세는것()
+쪼이고 나 = 세는것()
+가.늘리기()
+가.늘리기()
+print(가.늘리기(), 나.늘리기()) // output: 3 1
+가.정하기(40)
+print(가.늘리기(), 나.늘리기()) // output: 41 2
+
+// Builtin functions call back into machine code, which calls builtin functions again.
+@게이티브 게이함수 정렬하기(목록: 게이숫자[]): 게이숫자[] {
+    쪼이고 큰것 = 게이블.바꾸기(목록, @게이티브 (x) => 수학.최대(x, 3))
+    쪼이고 거꾸로 = 게이블.정렬(큰것, @게이티브 (a, b) => b - a)
+    반환 게이블.정렬(거꾸로, @게이티브 { 사용: 구라 } (a, b) => a % 3 - b % 3)
+}
+print(정렬하기([5, 1, 9, 7, 2, 4])) // output: [9, 3, 3, 7, 4, 5]
+@게이티브 게이함수 멈추기(목록: 게이숫자[]) {
+    시도 {
+        게이블.바꾸기(목록, @게이티브 (x) => { 만약 (x == 2) { error("둘") } 반환 x })
+    } 처리 (e) { 반환 e }
+    반환 "끝"
+}
+print(멈추기([1, 2, 3]), 멈추기([1, 3])) // output: 둘 끝
+
+// Endless recursion is an error, and the program goes on after it.
+@게이티브 게이함수 끝없이(n: 게이숫자): 게이숫자 { 반환 끝없이(n + 1) + 1 }
+시도 { print(끝없이(0)) } 처리 (e) { print(e) } // output: Too many nested calls, check for endless recursion
+게이함수 번갈아(n: 게이숫자, f: 아무거나): 아무거나 { 반환 f(n + 1, 번갈아) }
+@게이티브 게이함수 번갈아둘(n: 게이숫자, f: 아무거나): 아무거나 { 반환 f(n + 1, 번갈아둘) }
+시도 { print(번갈아(0, 번갈아둘)) } 처리 (e) { print(e) } // output: Too many nested calls, check for endless recursion
+print(더하기(1)) // output: 111

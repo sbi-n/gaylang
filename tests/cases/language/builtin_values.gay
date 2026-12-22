@@ -1,0 +1,25 @@
+// Builtin functions are values with types of their own.
+게이함수 바꾸기<T, U>(목록: T[], f: (T, 게이숫자) => U): U[] {
+    쪼이고 결과: U[] = []
+    팡팡 (i, 값 in 목록) { 결과[i] = f(값, i) }
+    반환 결과
+}
+print(바꾸기(["가", "나다"], len)) // output: [1, 2]
+print(바꾸기([[1, 2], [3]], len)) // output: [2, 1]
+print(바꾸기([1, 2], type)) // output: ["게이숫자", "게이숫자"]
+
+쪼이고 말하기: (게이문자열) => 보추 = print
+말하기("안녕") // output: 안녕
+쪼이고 시계: () => 게이숫자 = time
+print(시계() > 0) // output: 찐
+쪼이고 던지기 = error
+시도 { 던지기("펑") } 처리 (이유) { print(이유) } // output: 펑
+
+// A function can be found out at run time.
+게이함수 부르기(f: 아무거나): 아무거나 {
+    만약 (type(f) == "게이함수") { 반환 f("abc") }
+    반환 "함수가 아님"
+}
+print(부르기(len), 부르기(1)) // output: 3 함수가 아님
+print(부르기((x: 게이문자열) => x + "!")) // output: abc!
+시도 { 부르기((x: 게이숫자) => x) } 처리 (이유) { print(이유) } // output: Wrong argument 1 for `<anonymous>`: expected `게이숫자`, got "abc" (`게이문자열`)

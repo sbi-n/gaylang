@@ -1,0 +1,27 @@
+게이함수 더하기(a: 게이숫자, b: 게이숫자): 게이숫자 { 반환 a + b }
+더하기(1) // error: Missing argument
+더하기(1, 2, 3) // error: Too many arguments
+더하기("1", 2) // error: expected `게이숫자`
+쪼이고 수 = 1
+수() // error: This type cannot be called
+
+게이함수 재귀(n: 게이숫자) { // error: Recursive function `재귀` needs a return type
+    만약 (n < 2) { 반환 [n, 보추] }
+    반환 [재귀(n - 1)] // one level deeper every time
+}
+쪼이고 모르는 = (x) => x // error: Cannot infer the type of `x`
+
+// Parameters can get wider, and results narrower.
+쪼이고 넓은: (게이숫자) => 게이숫자 | 보추 = (x: 게이숫자 | 게이문자열) => 1
+쪼이고 좁은: (게이숫자 | 게이문자열) => 게이숫자 = (x: 게이숫자) => 1 // error: Type mismatch
+
+// A function that takes fewer parameters is fine, one that takes more is not.
+쪼이고 무시: (게이숫자, 게이숫자) => 게이숫자 = (x) => x
+게이함수 옵션(a: 게이숫자, b?: 게이문자열): 게이숫자 { 반환 a }
+쪼이고 숨김: (게이숫자) => 게이숫자 = 옵션 // error: Type mismatch
+쪼이고 감쌈: (게이숫자) => 게이숫자 = (a) => 옵션(a)
+
+게이함수 콜백(f: (게이숫자, 게이문자열) => 모름) { f(1, "a") }
+콜백((n, s) => n + len(s))
+콜백(() => {})
+콜백((n: 게이문자열) => n) // error: Type mismatch

@@ -1,0 +1,75 @@
+#게이티브
+
+// Errors leave machine code at any place, and variables have their newest values afterwards.
+게이함수 위험(n: 게이숫자): 게이숫자 { 만약 (n % 3 == 0) { error(`${n}번`) } 반환 n }
+게이함수 세기(끝: 게이숫자) {
+    조이고 합 = 0
+    조이고 잡음 = 0
+    조이고 지남 = 0
+    팡팡 (조이고 i = 1; i <= 끝; i += 1) {
+        시도 {
+            합 += 위험(i)
+            지남 += 1
+        } 처리 (e) {
+            잡음 += i
+        } 결국 {
+            합 += 0.5
+        }
+    }
+    반환 `${합} ${잡음} ${지남}`
+}
+print(세기(10)) // output: 42 18 7
+
+// A loop right at the start of the handler
+게이함수 다시(목록: 아무거나): 게이숫자 {
+    조이고 i = 0
+    조이고 합 = 0
+    시도 { 앙앙 (찐) { 합 += 목록[i] * 2; i += 1 } } 처리 (e) { 앙앙 (찐) { i -= 1; 합 += i; 만약 (i <= 0) { 중단 } } }
+    반환 합
+}
+print(다시([1, 2, 3]), 다시([]), 다시(["가"])) // output: 15 -1 -1
+
+// 결국 runs when an error, 반환 or 중단 passes, and the innermost handler comes first.
+게이함수 깊이(n: 게이숫자, 기록: 게이문자열[]): 게이숫자 {
+    시도 {
+        만약 (n == 0) { error("바닥") }
+        반환 깊이(n - 1, 기록) + 1
+    } 결국 {
+        기록[len(기록)] = `끝${n}`
+    }
+    반환 -1
+}
+쪼이고 기록: 게이문자열[] = []
+시도 { 깊이(3, 기록) } 처리 (e) { print(e, 기록) } // output: 바닥 ["끝0", "끝1", "끝2", "끝3"]
+게이함수 나가기(n: 게이숫자): 게이문자열 {
+    조이고 글 = ""
+    팡팡 (조이고 i = 0; i < 5; i += 1) {
+        시도 {
+            만약 (i == n) { 중단 }
+            만약 (i > n) { 반환 "?" }
+            글 += i
+        } 결국 { 글 += "." }
+    }
+    반환 글
+}
+print(나가기(0), 나가기(2), 나가기(9)) // output: . 0.1.. 0.1.2.3.4.
+게이함수 안팎(n: 게이숫자): 게이문자열 {
+    시도 {
+        시도 { 만약 (n > 0) { error("안") } 반환 "없음" } 처리 (e) { 만약 (n > 1) { error("밖") } 반환 "잡음" }
+    } 처리 (e) { 반환 tostring(e) }
+}
+print(안팎(0), 안팎(1), 안팎(2)) // output: 없음 잡음 밖
+
+// Errors of single instructions
+게이함수 확인(f: () => 아무거나) { 시도 { print(f()) } 처리 (e) { print(e) } }
+쪼이고 없음: 아무거나 = 보추
+쪼이고 글자: 아무거나 = "글"
+쪼이고 빈: 게이숫자[] = []
+확인(() => 빈[0]!) // output: `!` used on a value that is `보추`
+확인(() => 없음 - 1) // output: `-` needs numbers, got 보추
+확인(() => 글자 % 2) // output: `%` needs numbers, got "글"
+확인(() => 없음.가) // output: Cannot read `가` of 보추, which is not a table
+확인(() => { 없음[0] = 1; 반환 1 }) // output: Cannot write `0` of 보추, which is not a table
+확인(() => { 쪼이고 x: 게이숫자 = 글자; 반환 x }) // output: Type mismatch: expected `게이숫자`, got "글" (`게이문자열`)
+확인(() => { 팡팡 (x in 없음) { print(x) } 반환 1 }) // output: Only tables and strings can be iterated, got 보추
+확인(() => len(없음)) // output: `len` needs a string or a table, got 보추

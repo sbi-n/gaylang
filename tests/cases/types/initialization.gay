@@ -1,0 +1,27 @@
+print(나중) // error: Cannot find name `나중`
+먼저() // error: Cannot find name `먼저`
+게이함수 먼저() { 반환 다음() } // error: Cannot find name `다음`
+게이함수 다음() { 반환 값 } // error: Cannot find name `값`
+쪼이고 값 = 1
+
+쪼이고 자기 = 자기 + 1 // error: Cannot find name
+쪼이고 바로부름: 게이숫자 = (() => 바로부름)() // error: Cannot find name
+게이함수 부르기(f: () => 모름) { f() }
+쪼이고 테이블: { f: () => 모름, x: 모름 } = {
+    f: () => 테이블.x,
+    x: 부르기(() => 테이블.x), // error: has no value yet
+}
+반환 1 // error: inside a function
+중단 // error: inside a loop
+
+게이함수 결국밖으로() {
+    팡팡 (;;) {
+        시도 {} 결국 {
+            중단 // error: cannot leave a `결국` block
+        }
+        시도 {} 결국 { 팡팡 (;;) { 중단 } }
+        시도 {} 결국 { 반환 1 } // error: `반환` cannot be used inside `결국`
+    }
+}
+쪼이고 겹침 = 1
+쪼이고 겹침 = 2 // error: already declared

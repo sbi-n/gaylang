@@ -1,0 +1,61 @@
+// What another name or function can change does not stay narrowed.
+유형 상자 = { 값: 게이숫자 | 보추 }
+
+게이함수 비우기(b: 상자) { b.값 = 보추 }
+
+게이함수 호출하면풀림(b: 상자): 게이숫자 {
+    만약 (b.값 != 보추) {
+        쪼이고 괜찮음 = b.값 + 1
+        print(b.값) // builtins do not change it
+        쪼이고 아직 = b.값 + 1
+        비우기(b)
+        반환 b.값 + 1 // error: `+` needs two numbers or a string
+    }
+    반환 0
+}
+
+게이함수 다른이름(a: 상자, b: 상자): 게이숫자 {
+    만약 (a.값 != 보추) {
+        b.값 = 보추
+        반환 a.값 + 1 // error: `+` needs two numbers or a string
+    }
+    반환 0
+}
+
+게이함수 옮겨담으면안전(b: 상자): 게이숫자 {
+    쪼이고 값 = b.값
+    만약 (값 != 보추) {
+        비우기(b)
+        반환 값 + 1
+    }
+    반환 0
+}
+
+게이함수 목록(t: 게이숫자[], i: 게이숫자): 게이숫자 {
+    쪼이고 x = t[i] + 1 // error: `+` needs two numbers or a string
+    만약 (t[i] != 보추) { 반환 t[i] + 1 }
+    t[i] = 0
+    반환 t[i] + 1
+}
+
+// A variable that a closure changes
+게이함수 클로저() {
+    조이고 x: 게이숫자 | 보추 = 1
+    쪼이고 지우기 = () => { x = 보추 }
+    만약 (x != 보추) {
+        쪼이고 a = x + 1
+        지우기()
+        쪼이고 b = x + 1 // error: `+` needs two numbers or a string
+    }
+}
+
+게이함수 나중에불림(): () => 게이숫자 {
+    조이고 x: 게이숫자 | 보추 = 1
+    만약 (x != 보추) {
+        쪼이고 f = () => x + 1 // error: `+` needs two numbers or a string
+        x = 보추
+    }
+    쪼이고 y: 게이숫자 | 보추 = 1
+    만약 (y != 보추) { 반환 () => y + 1 }
+    반환 () => 0
+}

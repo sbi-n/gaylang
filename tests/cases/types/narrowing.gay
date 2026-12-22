@@ -1,0 +1,79 @@
+게이함수 널(x: 게이숫자 | 보추): 게이숫자 {
+    쪼이고 바로 = x + 1 // error: `+` needs two numbers or a string
+    만약 (x == 보추) { 반환 0 }
+    반환 x + 1
+}
+
+게이함수 참거짓(x: 게이문자열 | 게이부울 | 보추): 게이문자열 {
+    만약 (x) {
+        만약 (x == 찐) { 반환 "찐" }
+        반환 x
+    }
+    쪼이고 남은: 구라 | 보추 = x
+    반환 "구라"
+}
+
+게이함수 이름으로(x: 모름): 게이숫자 {
+    만약 (type(x) == "게이숫자") { 반환 x + 1 }
+    만약 (type(x) == "게이문자열") { 반환 len(x) }
+    만약 (type(x) == "게이블") { 반환 len(x) }
+    만약 (type(x) == "문자열") { 반환 0 } // error: These can never be equal
+    반환 x // error: expected `게이숫자`, got `모름`
+}
+
+유형 도형 =
+    | { 종류: "원", 반지름: 게이숫자 }
+    | { 종류: "네모", 가로: 게이숫자, 세로: 게이숫자 }
+
+게이함수 넓이(d: 도형): 게이숫자 {
+    쪼이고 r = d.반지름 // error: Field `반지름` does not exist on every variant
+    만약 (d.종류 == "원") {
+        print(d.종류)
+        반환 3 * d.반지름 ** 2
+    }
+    반환 d.가로 * d.세로
+}
+
+// No last `반환` is needed if every case is handled.
+게이함수 빠짐없이(d: 도형): 게이문자열 {
+    만약 (d.종류 == "원") { 반환 "동그라미" }
+    또는 (d.종류 == "네모") { 반환 "네모" }
+}
+게이함수 빠뜨림(d: 도형): 게이문자열 {
+    만약 (d.종류 == "원") { 반환 "동그라미" }
+} // error: Not every path has a `반환`
+게이함수 나머지는절대(d: 도형) {
+    만약 (d.종류 == "원") {} 또는 (d.종류 == "네모") {} 그 외 {
+        쪼이고 x: 절대 = d
+    }
+}
+
+// Logical operators
+게이함수 논리(a: 게이숫자 | 보추, b: 게이숫자 | 보추): 게이숫자 {
+    만약 (a != 보추 && a > 0) { 반환 a }
+    만약 (a == 보추 || a < 0) { 반환 a ?? 0 }
+    만약 (!(b != 보추)) { 반환 0 }
+    반환 a + b
+}
+
+// Assigning narrows, and a loop undoes it.
+조이고 값: 게이숫자 | 보추 = 보추
+값 = 3
+print(값 + 1)
+앙앙 (값 != 보추) {
+    print(값 + 1)
+    값 = 보추
+}
+팡팡 (조이고 i = 0; i < 2; i += 1) {
+    쪼이고 y = 값 + 1 // error: `+` needs two numbers or a string
+    값 = 1
+}
+
+만약 (len("abc")) {} // warning: This condition is always true
+
+// Types still make sense in code that can never run.
+게이함수 못가는곳(x: 게이숫자 | 보추): 게이숫자 {
+    쪼이고 항상 = 찐
+    만약 (항상) { 반환 0 }
+    반환 (x ?? 1) + x!
+}

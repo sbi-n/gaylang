@@ -1,0 +1,46 @@
+// A statement ends with a newline or `;`.
+print(1); // output: 1
+print(2); print(3)
+// output: 2
+// output: 3
+조이고 a = 1; 조이고 b = 2;
+만약 (a < b) { print("작음"); } // output: 작음
+;;
+게이함수 하나() { 반환 1; };
+쪼이고 둘 = () => {
+    반환 2;
+};
+print(하나() + 둘()); // output: 3
+
+// A line that starts with an operator continues the one before.
+쪼이고 계산 = 10
+    - 2
+    * 3
+    + 1
+print(계산) // output: 5
+쪼이고 비교 = 계산
+    < 6
+    && 계산
+    != 0
+print(비교) // output: 찐
+쪼이고 글: 게이문자열 | 보추 = 보추
+print(글
+    ?? "없음") // output: 없음
+
+// A line that starts with `(` or `[` is a new statement.
+쪼이고 f = 하나
+(() => { print("바로 부름") })() // output: 바로 부름
+
+// The fields of a type can be separated by `,`, `;` or a newline.
+유형 점 = { x: 게이숫자; y: 게이숫자; }
+유형 상자 = {
+    왼쪽위: 점
+    크기?: 게이숫자
+    [게이숫자]: 게이문자열
+}
+쪼이고 s: 상자 = { 왼쪽위: { x: 1, y: 2 } };
+print(s.왼쪽위.y, s.크기, s[0]) // output: 2 보추 보추
+
+팡팡 (조이고 i = 0;
+     i < 1;
+     i += 1) { print(i); } // output: 0

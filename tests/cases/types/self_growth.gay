@@ -1,0 +1,11 @@
+// Every call wraps the result once more, so there is no finite type to infer.
+쪼이고 t = {
+    a: 게이함수(나, n: 게이숫자) { // error: Cannot infer the return type
+        만약 (n == 0) { 반환 보추 }
+        반환 { v: 나:b(n - 1) }
+    },
+    b: 게이함수(나, n: 게이숫자) {
+        만약 (n == 0) { 반환 보추 }
+        반환 { v: 나:a(n - 1) }
+    },
+}

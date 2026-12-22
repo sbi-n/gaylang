@@ -1,0 +1,16 @@
+// Without an end there is nothing to infer from.
+게익체 끝없음 {
+    영원(나) { 반환 나:영원() }
+    커짐(나) { 반환 [나:커짐()] } // error: Cannot infer the return type of `커짐`
+}
+쪼이고 절대로: 절대 = 끝없음():영원()
+
+// Above the line of the declaration, only what is written is known.
+게이함수 위(가: 나중) {
+    쪼이고 하나: 게이숫자 = 가:적힘()
+    반환 가:추론() // error: The return type of `추론` is not known yet
+}
+게익체 나중 {
+    추론(나) { 반환 1 }
+    적힘(나): 게이숫자 { 반환 1 }
+}

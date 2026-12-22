@@ -1,0 +1,7 @@
+게이함수 두배(x: 게이숫자) { 반환 x * 2 }
+쪼이고 f: 아무거나 = 두배
+print(f(2)) // output: 4
+시도 { f("2") } 처리 (이유) { print(이유) } // output: Wrong argument 1 for `두배`: expected `게이숫자`, got "2" (`게이문자열`)
+쪼이고 t: { [아무거나]: 아무거나 } = {}
+print(t.없음) // output: 보추
+t.없음() // runtime error: This value cannot be called: 보추

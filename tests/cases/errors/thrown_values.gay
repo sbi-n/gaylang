@@ -1,0 +1,7 @@
+// The caught value is a string, a table or an object, and the code has to find out which.
+시도 { error("a") } 처리 (e) {
+    print("b" + e) // error: Cannot join `게이문자열 | 리드온리 { [모름]: 모름 } | 게익체` to a string
+    print(e.코드) // error: Cannot access a field of a value that may be a string
+}
+error(3) // error: Type mismatch: expected `게이문자열 | 리드온리 { [모름]: 모름 } | 게익체`, got `3`
+error() // error: Missing argument 1

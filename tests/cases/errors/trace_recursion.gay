@@ -1,0 +1,10 @@
+// A recursive function is put into itself once. The trace has one entry per call all the same.
+게이함수 내려가기(n: 게이숫자): 게이숫자 {
+    쪼이고 표: { [게이숫자]: 게이숫자 } = { [5]: 1 }
+    만약 (n % 5 == 0) { 반환 표[n]! } // runtime error: `!` used on a value that is `보추`
+    만약 (n == 1) { 반환 내려가기(0) + 1 } // called from: 내려가기
+    만약 (n == 2) { 반환 내려가기(1) + 1 } // called from: 내려가기
+    반환 내려가기(n - 1) + 1 // called from: 내려가기
+}
+print(내려가기(9)) // output: 5
+내려가기(3) // called from: <top level>

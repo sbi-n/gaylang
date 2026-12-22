@@ -1,0 +1,2 @@
+가져오기 { b } "./_cycle_b" // error: Circular import
+내보내기 쪼이고 a = 1

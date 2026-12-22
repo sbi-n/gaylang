@@ -1,0 +1,22 @@
+// Checks that can never be true, or that ask for something else
+게익체 동물 { 이름 = "이름" }
+게익체 고양이 확장 동물 { 야옹(나) {} }
+게익체 개 확장 동물 { 멍멍(나) {} }
+게익체 상자<T> { 값: T }
+게이함수 검사(동물: 동물, 고양이하나: 고양이, 숫자: 게이숫자, 모름: 모름) {
+    만약 (숫자 in 고양이) {} // error: This can never be a `고양이`, its type is `게이숫자`
+    만약 (고양이하나 in 개) {} // error: This can never be a `개`, its type is `고양이`
+    만약 (고양이하나 in 동물) {}
+    만약 (동물 in 고양이) { 동물:야옹() } 그 외 { 동물:야옹() } // error: `야옹` does not exist on `동물`
+    만약 (모름 in 고양이하나) {} // error: `고양이하나` is not a `게익체`
+    만약 (모름 in 게이숫자) {} // error: `게이숫자` is not a `게익체`
+    만약 (모름 in 없음) {} // error: `없음` is not a `게익체`
+    만약 (모름 in 상자) { 쪼이고 값: 게이숫자 = 모름.값 } // error: Type mismatch: expected `게이숫자`, got `T`
+    만약 (동물 in 고양이 || 동물 in 개) { 동물:야옹() } // error: `야옹` does not exist on `개`
+    만약 (동물 in 고양이 && 동물 in 개) {} // error: This can never be a `개`, its type is `고양이`
+    쪼이고 읽기만: 리드온리 동물 = 동물
+    만약 (읽기만 in 고양이) {
+        읽기만.이름 = "글" // error: This is `리드온리`, so it cannot be changed
+        읽기만:야옹() // error: `야옹` may change the object, which is `리드온리` here
+    }
+}

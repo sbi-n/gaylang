@@ -1,0 +1,35 @@
+// If the parent is not found, only that is reported, and not everything that may come from it.
+가져오기 { 짐승 } "./_animals" // error: "./_animals" does not export `짐승`
+가져오기 { 궤짝 } "./_animals" // error: "./_animals" does not export `궤짝`
+게익체 고양이 확장 짐승 {
+    무늬: 게이문자열
+    고양이(나, 이름: 게이문자열) {
+        나.무늬 = "점"
+        짐승(나, 이름)
+        나.이름 = "나비"
+        나:울기(1)
+    }
+    소리(나) { 반환 나.배고픔 + 1 }
+    크게(나, 배, 이름?) { 반환 배 }
+}
+게익체 새 확장 짐승 {
+    날개 = 2
+    부리: 게이숫자
+}
+게익체 참새 확장 새 {
+    짖기(나) { 반환 나.이름 }
+}
+고양이("나비"):소개()
+print(참새("짹"):짖기(), 새("짹", 1).날개, 참새("짹").목, 새.새로운(3))
+쪼이고 궤짝하나: 궤짝<게이숫자> = 궤짝(1)
+게익체 큰궤짝<T> 확장 궤짝<T> { 더(나) { 반환 나.값 } }
+print(큰궤짝(3).값, 큰궤짝<게이숫자>(3):더())
+쪼이고 짐승하나: 짐승 = 고양이("나비")
+게이함수 검사(값: 모름) {
+    만약 (값 in 새) { 반환 값.꼬리 }
+    반환 값 in 짐승
+}
+
+// What is certainly wrong is still reported.
+쪼이고 글: 게이문자열 = 고양이("나비").무늬.길이 // error: Strings have no fields
+고양이(3) // error: Type mismatch: expected `게이문자열`, got `3`

@@ -1,0 +1,33 @@
+// The contents of an `아무거나` are only known at run time. The builtin functions check what they get themselves.
+쪼이고 설정: { [아무거나]: 아무거나 } = { 목록: [3, 1, 2], 이름: "가" }
+쪼이고 목록: 아무거나 = 설정.목록
+print(게이블.정렬(목록), 게이블.정렬(설정.목록, (a, b) => b - a), 게이블.최대(목록), 게이블.최소(목록, (x) => -x)) // output: [1, 2, 3] [3, 2, 1] 3 3
+게이블.넣기(설정.목록, 4)
+print(len(설정.목록), 게이블.키들(설정), 게이블.값들(설정), 게이블.합(목록)) // output: 4 ["목록", "이름"] [[3, 1, 2, 4], "가"] 10
+print(게이블.바꾸기(목록, (x) => x * 2), 게이블.바꾸기(설정, (x) => type(x))) // output: [6, 2, 4, 8] { 목록: "게이블", 이름: "게이문자열" }
+print(게이블.거르기(목록, (x) => x > 1), 게이블.줄이기(목록, (a, b) => a + b, 0), 게이블.잇기(목록, "-"), 게이블.합치기(목록, [9])) // output: [3, 2, 4] 10 3-1-2-4 [3, 1, 2, 4, 9]
+
+// A copy can be used like the original.
+쪼이고 사본 = 게이블.복사(목록)
+사본.새것 = 1
+print(사본, 게이블.깊은복사(설정), 목록) // output: { [0]: 3, [1]: 1, [2]: 2, [3]: 4, 새것: 1 } { 목록: [3, 1, 2, 4], 이름: "가" } [3, 1, 2, 4]
+
+// A predicate turns an unknown list into one with a type.
+쪼이고 수들: 게이숫자[] = 게이블.거르기(목록, (x) => type(x) == "게이숫자")
+print(수들) // output: [3, 1, 2, 4]
+
+시도 { 게이블.정렬(설정) } 처리 (e) { print(e) } // output: Wrong argument 1 for `게이블.정렬`: expected a list, got { 목록: [3, 1, 2, 4], 이름: "가" } (`게이블`)
+시도 { 게이블.거르기(설정, (x, 자리) => 자리 > 0) } 처리 (e) { print(e) } // output: Wrong argument 1 for `게이블.거르기`: expected a list, got { 목록: [3, 1, 2, 4], 이름: "가" } (`게이블`)
+시도 { 게이블.합(설정) } 처리 (e) { print(e) } // output: Wrong argument 1 for `게이블.합`: expected a table of numbers, got { 목록: [3, 1, 2, 4], 이름: "가" } (`게이블`)
+시도 { 게이블.정렬(설정.이름) } 처리 (e) { print(e) } // output: Wrong argument 1 for `게이블.정렬`: expected a table, got "가" (`게이문자열`)
+시도 { 게이블.펼치기(목록) } 처리 (e) { print(e) } // output: Wrong argument 1 for `게이블.펼치기`: expected a list of lists, got [3, 1, 2, 4] (`게이블`)
+시도 { 게이블.짝으로(목록) } 처리 (e) { print(e) } // output: Wrong argument 1 for `게이블.짝으로`: expected a list of `[key, value]`, got [3, 1, 2, 4] (`게이블`)
+시도 { 게이블.정렬([목록, 목록], (a, b) => a - b) } 처리 (e) { print(e) } // output: `-` needs numbers, got [3, 1, 2, 4]
+시도 { 수학.내림(설정.이름) } 처리 (e) { print(e) } // output: Type mismatch: expected `게이숫자`, got "가" (`게이문자열`)
+시도 { 게이문자열.대문자(목록) } 처리 (e) { print(e) } // output: Type mismatch: expected `게이문자열`, got [3, 1, 2, 4] (`게이블`)
+
+// The library itself as an `아무거나`
+쪼이고 아무함수: 아무거나 = 수학.내림
+print(아무함수(1.5), 아무함수(1.5, 2)) // output: 1 1
+시도 { 아무함수("1") } 처리 (e) { print(e) } // output: Wrong argument 1 for `수학.내림`: expected `게이숫자`, got "1" (`게이문자열`)
+시도 { 아무함수() } 처리 (e) { print(e) } // output: Wrong argument 1 for `수학.내림`: expected `게이숫자`, got 보추 (`보추`)

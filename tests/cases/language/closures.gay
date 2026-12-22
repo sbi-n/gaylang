@@ -1,0 +1,86 @@
+게이함수 카운터(): () => 게이숫자 {
+    조이고 n = 0
+    반환 () => {
+        n += 1
+        반환 n
+    }
+}
+쪼이고 a = 카운터()
+쪼이고 b = 카운터()
+print(a(), a(), b()) // output: 1 2 1
+
+// Every round has its own variable.
+쪼이고 함수들: (() => 게이숫자)[] = []
+팡팡 (조이고 i = 0; i < 3; i += 1) {
+    함수들[i] = () => i
+}
+팡팡 (_, f in 함수들) { print(f()) }
+// output: 0
+// output: 1
+// output: 2
+
+// Two closures share one variable.
+게이함수 짝() {
+    조이고 값 = 1
+    쪼이고 늘리기 = () => { 값 *= 10 }
+    쪼이고 읽기 = () => 값
+    늘리기()
+    값 += 1
+    늘리기()
+    반환 읽기()
+}
+print(짝()) // output: 110
+
+// Several levels
+게이함수 겹(x: 게이숫자) {
+    반환 (y: 게이숫자) => (z: 게이숫자) => x * 100 + y * 10 + z
+}
+print(겹(1)(2)(3)) // output: 123
+
+// Recursion of an inner function, and mutual recursion through a table
+게이함수 바깥(n: 게이숫자) {
+    쪼이고 끝 = "끝"
+    쪼이고 탁구 = {
+        핑: 게이함수(나, k: 게이숫자): 게이문자열 {
+            만약 (k == 0) { 반환 "핑 " + 끝 }
+            반환 나:퐁(k - 1)
+        },
+        퐁: 게이함수(나, k: 게이숫자): 게이문자열 {
+            만약 (k == 0) { 반환 "퐁 " + 끝 }
+            반환 나:핑(k - 1)
+        },
+    }
+    게이함수 세기(k: 게이숫자): 게이숫자 {
+        만약 (k > 0) { 반환 세기(k - 1) + 1 }
+        조이고 영 = 0 // local variables may follow a recursive call
+        영 += 0
+        반환 영
+    }
+    반환 탁구:핑(세기(n))
+}
+print(바깥(4), 바깥(5)) // output: 핑 끝 퐁 끝
+
+// Parameters can be captured and changed too.
+게이함수 누적(합: 게이숫자) {
+    반환 (x: 게이숫자) => {
+        합 += x
+        반환 합
+    }
+}
+쪼이고 더하자 = 누적(10)
+더하자(1)
+print(더하자(2)) // output: 13
+
+// A constant that calls itself
+쪼이고 팩토리얼: (게이숫자) => 게이숫자 = (n) => {
+    만약 (n <= 1) { 반환 1 }
+    반환 n * 팩토리얼(n - 1)
+}
+print(팩토리얼(5)) // output: 120
+{
+    쪼이고 안쪽: (게이숫자) => 게이숫자 = (n) => {
+        만약 (n <= 0) { 반환 0 }
+        반환 n + 안쪽(n - 1)
+    }
+    print(안쪽(4)) // output: 10
+}

@@ -1,0 +1,6 @@
+게이함수 깊이() {
+    error("망함") // runtime error: 망함
+}
+print("시작") // output: 시작
+깊이()
+print("안 옴")

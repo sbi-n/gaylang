@@ -1,0 +1,4 @@
+// This file has the line ends of Windows. A string must not contain them.
+쪼이고 글 = `한 줄
+두 줄`
+print(len(글), 글 == "한 줄\n두 줄") // output: 7 찐

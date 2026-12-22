@@ -1,0 +1,31 @@
+// A call on the right side can replace the table on the left side.
+유형 상자 = { v: 게이숫자 | 보추 }
+조이고 x: 상자 = { v: 1 }
+게이함수 바꾸기(): 게이숫자 {
+    x = { v: 보추 }
+    반환 1
+}
+x.v = 바꾸기()
+쪼이고 하나: 게이숫자 = x.v // error: Type mismatch
+
+만약 (x.v != 보추) {
+    x.v += 바꾸기()
+    쪼이고 둘: 게이숫자 = x.v // error: Type mismatch
+}
+만약 (x.v == 바꾸기()) {
+    쪼이고 셋: 게이숫자 = x.v // error: Type mismatch
+}
+
+// Without a call the assigned type is kept.
+x.v = 3
+쪼이고 넷: 게이숫자 = x.v
+
+조이고 y: 게이숫자 | 게이문자열 = 1
+게이함수 글로(): "게이숫자" {
+    y = "글"
+    반환 "게이숫자"
+}
+글로()
+만약 (type(y) == 글로()) {
+    쪼이고 다섯: 게이숫자 = y // error: Type mismatch
+}

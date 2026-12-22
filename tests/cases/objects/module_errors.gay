@@ -1,0 +1,13 @@
+가져오기 { 동물, 상자, 숨은것, 숨은것만들기 } "./_animals" // error: "./_animals" does not export `숨은것`
+게익체 고양이 확장 동물 {
+    소리(나) {
+        나.배고픔 += 1 // error: `배고픔` is `내부`, so only the code inside of `동물` can use it
+        반환 나:비밀() // error: `비밀` is `내부`, so only the code inside of `동물` can use it
+    }
+}
+게익체 비밀쟁이 확장 동물 {
+    비밀(나) { 반환 3 } // error: `동물` already has a method `비밀` that is `내부`
+}
+쪼이고 숨은: 숨은것 = 숨은것만들기()
+쪼이고 값: 게이문자열 = 숨은것만들기().값 // error: Type mismatch: expected `게이문자열`, got `게이숫자`
+동물("이름") // error: A `동물` cannot be created, because its method `소리` has no body

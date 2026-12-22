@@ -1,0 +1,14 @@
+// The parts of a type have to make sense for every T.
+유형 가<T> = [...T] // error: `...` needs a list or a tuple, got `T`
+유형 나<T> = `a${T}` // error: `T` cannot be a part of a text
+유형 다<T: 게이문자열 = 3> = T // error: `3` does not satisfy the bound
+유형 라<T> = T["이름"] // error: No field `이름` on `T`
+유형 마<T, K> = T[K] // error: `K` is not a key of `T`
+유형 바<T: { 이름: 모름 }> = T["이름"]
+유형 사<T, K: 키오브 T> = T[K]
+유형 아<T> = T in { 이름: 모름 } ? T["이름"] : 1 // in this branch, T has the field
+유형 자<T> = T in 게이문자열 ? `a${T}` : 1
+유형 차 = 바<{ 나이: 1 }> // error: `{ 나이: 1 }` does not satisfy the bound
+유형 카 = 사<{ 나이: 1 }, "이름"> // error: `"이름"` does not satisfy the bound `"나이"` of `K`
+유형 타 = { [보추]: 1 } // error: `보추` cannot be a key
+유형 파<A = B, B = 1> = A // error: The default of `A` can only use the type parameters before it

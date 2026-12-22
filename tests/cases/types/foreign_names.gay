@@ -1,0 +1,6 @@
+// Names that are used as names stay allowed.
+쪼이고 let = 1
+게이함수 if(x: 게이숫자) { print(x) }
+if(let) // the call is valid
+쪼이고 a: number = 1 // error: Cannot find type `number`
+print(null) // error: Cannot find name `null`

@@ -1,0 +1,31 @@
+// A literal keeps its own type where the wider one would not fit.
+유형 종류 = "원" | "네모"
+유형 도형 = { 종류: "원", r: 게이숫자 } | { 종류: "네모", w: 게이숫자 }
+게이함수 같은<T>(x: T): T { 반환 x }
+게이함수 담기<T: 도형>(d: T): T[] { 반환 [d] }
+
+쪼이고 k: 종류 = 같은("원")
+조이고 넓은 = 같은("원")
+쪼이고 m: 종류 = 넓은 // error: got `게이문자열`
+담기({ 종류: "원", r: 1 })
+
+게이함수 기본(k: 종류 | 보추): 종류 {
+    조이고 x = k ?? "원"
+    반환 x
+}
+기본(보추)
+
+// The shape of a union is chosen by what fits, even if the difference is nested or needs a type.
+유형 답 = { 안: { ok: 찐, v: 게이숫자 } } | { 안: { ok: 구라, e: 게이문자열 } }
+쪼이고 a: 답 = { 안: { ok: 구라, e: "x" } }
+유형 결과 = { 값: 게이숫자 } | { 값: 게이문자열 }
+게이함수 이름짓기() { 반환 "철수" }
+쪼이고 b: 결과 = { 값: 이름짓기() }
+print(a, b)
+
+// Each `??` and `||` removes `보추` from everything on its left side.
+게이함수 여럿(a: 게이숫자 | 보추, b: 게이숫자 | 보추) {
+    조이고 하나 = a ?? b ?? -1
+    조이고 둘 = (a ?? b) || 2
+    하나 = 하나 + 둘
+}

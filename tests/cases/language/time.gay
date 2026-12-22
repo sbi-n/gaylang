@@ -1,0 +1,5 @@
+쪼이고 처음 = time()
+print(type(처음), 처음 > 1700000000, 처음 < 100000000000) // output: 게이숫자 찐 찐
+print(time() >= 처음) // output: 찐
+쪼이고 시계 = time
+print(type(시계())) // output: 게이숫자

@@ -1,0 +1,36 @@
+// Plays a famous game up to its last moves and lets the computer finish it.
+가져오기 { 판, 둘수없음 } "./board"
+가져오기 { 고르기 } "./computer"
+
+쪼이고 시작 = 판.읽기("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR", "백")
+
+게이함수 따라두기(판: 판, 기보: 게이문자열): 판 {
+    조이고 지금 = 판
+    팡팡 (_, 적은것 in 게이문자열.나누기(기보, " ")) {
+        지금 = 지금:두기(지금:찾기(적은것))
+    }
+    반환 지금
+}
+
+// Paul Morphy played this in 1858 during an opera.
+조이고 지금 = 따라두기(시작, "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 "
+    + "O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7")
+print(`${지금:그리기()}\n`)
+
+조이고 남은수 = 200 // so that it ends even if nobody can win
+앙앙 (남은수 > 0) {
+    쪼이고 수 = 고르기(지금, 3)
+    만약 (수 == 보추) { 중단 }
+    print(`${지금.차례}: ${지금:적기(수)}`)
+    지금 = 지금:두기(수)
+    남은수 -= 1
+}
+쪼이고 졌나 = 지금:체크인가() && 지금:끝났나()
+print(`\n${지금:그리기()}\n${졌나 && `체크메이트, ${지금.차례} 패배` || "무승부"}`)
+
+// A move that the rules forbid is an error.
+시도 {
+    따라두기(시작, "e4 e5 Ke3")
+} 처리 (e) {
+    만약 (e in 둘수없음) { print(`${e.차례}은 ${e.적은것}에 둘 수 없다`) }
+}

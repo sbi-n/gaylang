@@ -1,0 +1,25 @@
+// An error while an object is created
+게이함수 확인(값: 게이숫자) {
+    만약 (값 < 0) { error(`잔액이 ${값}`) } // runtime error: 잔액이 -5
+    반환 값
+}
+게익체 계좌 {
+    잔액: 게이숫자
+    계좌(나, 잔액: 게이숫자) {
+        나.잔액 = 확인(잔액) // called from: 계좌
+    }
+}
+게익체 적금 확장 계좌 {
+    적금(나, 잔액: 게이숫자) {
+        계좌(나, 잔액) // called from: 적금
+    }
+}
+게익체 지갑 {
+    안 = 적금(-5) // called from: 지갑
+}
+게이함수 새로() {
+    반환 지갑() // called from: 새로
+}
+시도 { 계좌(-1) } 처리 (e) { print(e) } // output: 잔액이 -1
+시도 { 적금(-2) } 처리 (e) { print(e) } // output: 잔액이 -2
+새로() // called from: <top level>

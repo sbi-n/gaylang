@@ -1,0 +1,42 @@
+// Two objects of a generic 게익체 only have the same type if their T fits in both directions, because they can change.
+게익체 상자<T> {
+    값: T
+    상자(나, 값: T) { 나.값 = 값 }
+    꺼내기(나: 리드온리 상자<T>): T { 반환 나.값 }
+}
+쪼이고 숫자 = 상자(1)
+쪼이고 섞임: 상자<게이숫자 | 게이문자열> = 숫자 // error: Type mismatch: expected `상자<게이숫자 | 게이문자열>`, got `상자<게이숫자>`
+쪼이고 읽기만: 리드온리 상자<게이숫자 | 게이문자열> = 숫자
+쪼이고 거꾸로: 상자<1> = 숫자 // error: Type mismatch: expected `상자<1>`, got `상자<게이숫자>`
+숫자.값 = "글" // error: Type mismatch: expected `게이숫자`, got `"글"`
+
+// If nothing can change, the T can become wider.
+게익체 값<T> { 리드온리 안: T }
+쪼이고 넓은값: 값<게이숫자 | 게이문자열> = 값({ 안: 1 })
+쪼이고 좁은값: 값<게이숫자> = 넓은값 // error: Type mismatch: expected `값<게이숫자>`, got `값<게이숫자 | 게이문자열>`
+
+// A method that takes a T makes it matter in the other direction.
+게익체 받는것<T> {
+    받기(나, 값: T) { print(값) }
+}
+쪼이고 숫자받기: 받는것<게이숫자> = 받는것<게이숫자 | 게이문자열>()
+쪼이고 모두받기: 받는것<게이숫자 | 게이문자열> = 받는것<게이숫자>() // error: Type mismatch: expected `받는것<게이숫자 | 게이문자열>`, got `받는것<게이숫자>`
+
+// A T that nothing tells
+상자() // error: Missing argument 1 of type `T`
+게익체 빈상자<T> { 목록: T[] = [] }
+빈상자() // error: Cannot infer the type argument `T`
+쪼이고 상자타입: 상자 = 상자(1) // error: Wrong number of type arguments for `상자`: expected 1, got 0
+상자<게이숫자>("글") // error: Type mismatch: expected `게이숫자`, got `"글"`
+상자<게이숫자, 게이숫자>(1) // error: Wrong number of type arguments: expected 1, got 2
+게익체 묶임<T: 게이숫자> { 값: T }
+묶임({ 값: "글" }) // error: `"글"` does not satisfy the bound `게이숫자` of `T`
+쪼이고 묶임타입: 묶임<게이문자열> | 보추 = 보추 // error: `게이문자열` does not satisfy the bound `게이숫자` of `T`
+
+// A function without `나` does not know the T.
+게익체 모름상자<T> {
+    값?: T
+    만들기(값: T) { 반환 모름상자({ 값: 값 }) } // error: Cannot find type `T`
+    새로<U>(값: U) { 반환 모름상자({ 값: 값 }) }
+}
+쪼이고 새것: 모름상자<게이숫자> = 모름상자.새로(1)

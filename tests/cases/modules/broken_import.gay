@@ -1,0 +1,5 @@
+// Only the errors of the broken file are reported, not the uses of its names or the files that are fine.
+가져오기 { 고장, 고장유형 } "./_broken" // error: Type mismatch
+가져오기 { 거리 } "./_shapes"
+쪼이고 x: 고장유형 = 고장
+게이함수 쓰기() { 반환 고장 + 거리({ x: 0, y: 0 }, { x: 3, y: 4 }) }

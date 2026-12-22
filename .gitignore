@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+__pycache__/
+build/
+cmake-build-*/
+dist/
+docs/.vitepress/cache/
+node_modules/

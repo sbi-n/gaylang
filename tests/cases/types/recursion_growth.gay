@@ -1,0 +1,4 @@
+// A recursive type may pass on other arguments than its own.
+유형 커짐<T> = { 값: T, 안?: 커짐<T[]> }
+쪼이고 ㄱ: 커짐<게이숫자> = { 값: 1, 안: { 값: [2], 안: { 값: [[3]] } } }
+print(ㄱ.안!.안!.값[0]) // output: [3]

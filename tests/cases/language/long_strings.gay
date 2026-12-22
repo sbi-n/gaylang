@@ -1,0 +1,29 @@
+// Long strings share memory when they are joined. This must not be visible.
+조이고 바탕 = ""
+팡팡 (조이고 i = 0; i < 500; i += 1) { 바탕 += "가나b" }
+print(len(바탕)) // output: 1500
+
+// Two strings that grow from the same one
+조이고 왼 = 바탕
+조이고 오 = 바탕
+팡팡 (조이고 i = 0; i < 300; i += 1) {
+    왼 += "ㄱ"
+    오 += `${i % 10}`
+}
+print(len(바탕), len(왼), len(오)) // output: 1500 1800 1800
+print(왼[1499], 왼[1500], 왼[1799], 왼[1800]) // output: b ㄱ ㄱ 보추
+print(오[1499], 오[1500], 오[1799], 오[1800]) // output: b 0 9 보추
+print(바탕[1499], 바탕[1500], 왼 == 오) // output: b 보추 구라
+
+// A string added to itself, and equal strings built in different ways
+쪼이고 두배 = 왼 + 왼
+print(len(두배), 두배[1799], 두배[1800], 두배 == `${왼}${왼}`) // output: 3600 ㄱ 가 찐
+쪼이고 표: { [게이문자열]: 게이숫자 } = {}
+표[두배] = 1
+표[`${왼}${왼}`] = 2
+print(len(표), 표[두배]) // output: 1 2
+
+// The pieces of a character never add up to one.
+조이고 문장 = 바탕
+팡팡 (_, 글자 in "🍎é가") { 문장 = 문장 + 글자 + 1 + 찐 }
+print(len(문장), 문장[1500], 문장[1503], 문장[1506]) // output: 1509 🍎 é 가

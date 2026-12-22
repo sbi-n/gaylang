@@ -1,0 +1,12 @@
+print("안녕") // output: 안녕
+print(1, 1.5, 0xFF, 1_000, 1e3) // output: 1 1.5 255 1000 1000
+print(0.1 + 0.2, 1e21, 1e-7) // output: 0.30000000000000004 1e+21 1e-07
+print(찐, 구라, 보추) // output: 찐 구라 보추
+print('작은따옴표', "탭\t끝", "\u{AC8C}이") // output: 작은따옴표 탭	끝 게이
+print([1, "둘", 찐]) // output: [1, "둘", 찐]
+print({ 이름: "철수", 나이: 20 }) // output: { 이름: "철수", 나이: 20 }
+print([], {}) // output: {} {}
+print(print) // output: <게이함수 print>
+print(type(1), type("a"), type(보추), type([]), type(print), type(찐)) // output: 게이숫자 게이문자열 보추 게이블 게이함수 게이부울
+/* 여러 줄
+   주석 */

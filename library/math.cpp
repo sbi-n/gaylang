@@ -10,10 +10,14 @@ namespace gay {
 
 namespace {
 
-// A function of one number, like std::floor
-template <double (*Function)(double)>
-Value ofOne(VirtualMachine&, const Arguments& arguments) {
+template <NumberFunction Function>
+Value callWithNumber(VirtualMachine&, const Arguments& arguments) {
     return Value(Function(arguments.number(0)));
+}
+
+template <NumberFunction Function>
+constexpr BuiltinDefinition ofNumber(const char* name) {
+    return {.name = name, .type = "(수: 게이숫자) => 게이숫자", .function = callWithNumber<Function>, .ofNumber = Function};
 }
 
 double sign(double x) {
@@ -134,7 +138,6 @@ Value isFinite(VirtualMachine&, const Arguments& arguments) {
     return Value(arguments[0].isNumber() && std::isfinite(arguments[0].number()));
 }
 
-constexpr const char* OneNumber = "(수: 게이숫자) => 게이숫자";
 constexpr const char* AnyNumbers = "(수: 게이숫자, ...수들: 게이숫자[]) => 게이숫자";
 constexpr const char* Question = "(값: 모름) => 게이부울";
 
@@ -144,35 +147,35 @@ constexpr BuiltinDefinition Members[] = {
     {.name = "무한", .type = "게이숫자", .constant = std::numeric_limits<double>::infinity()},
     {.name = "난", .type = "게이숫자", .constant = std::numeric_limits<double>::quiet_NaN()},
 
-    {"내림", OneNumber, ofOne<std::floor>},
-    {"올림", OneNumber, ofOne<std::ceil>},
-    {"반올림", OneNumber, ofOne<std::round>},
-    {"버림", OneNumber, ofOne<std::trunc>},
+    ofNumber<std::floor>("내림"),
+    ofNumber<std::ceil>("올림"),
+    ofNumber<std::round>("반올림"),
+    ofNumber<std::trunc>("버림"),
     {"자리반올림", "(수: 게이숫자, 자리: 게이숫자) => 게이숫자", roundDigits},
-    {"절댓값", OneNumber, ofOne<std::fabs>},
-    {"부호", OneNumber, ofOne<sign>},
+    ofNumber<std::fabs>("절댓값"),
+    ofNumber<sign>("부호"),
     {"최소", AnyNumbers, minimum},
     {"최대", AnyNumbers, maximum},
     {"가두기", "(수: 게이숫자, 최소: 게이숫자, 최대: 게이숫자) => 게이숫자", clamp},
     {"보간", "(처음: 게이숫자, 끝: 게이숫자, 비율: 게이숫자) => 게이숫자", interpolate},
 
-    {"제곱근", OneNumber, ofOne<std::sqrt>},
-    {"세제곱근", OneNumber, ofOne<cubeRoot>},
+    ofNumber<std::sqrt>("제곱근"),
+    ofNumber<cubeRoot>("세제곱근"),
     {"빗변", AnyNumbers, hypotenuse},
-    {"지수", OneNumber, ofOne<std::exp>},
-    {"자연로그", OneNumber, ofOne<std::log>},
-    {"상용로그", OneNumber, ofOne<std::log10>},
-    {"이진로그", OneNumber, ofOne<std::log2>},
+    ofNumber<std::exp>("지수"),
+    ofNumber<std::log>("자연로그"),
+    ofNumber<std::log10>("상용로그"),
+    ofNumber<std::log2>("이진로그"),
 
-    {"사인", OneNumber, ofOne<std::sin>},
-    {"코사인", OneNumber, ofOne<std::cos>},
-    {"탄젠트", OneNumber, ofOne<std::tan>},
-    {"아크사인", OneNumber, ofOne<std::asin>},
-    {"아크코사인", OneNumber, ofOne<std::acos>},
-    {"아크탄젠트", OneNumber, ofOne<std::atan>},
+    ofNumber<std::sin>("사인"),
+    ofNumber<std::cos>("코사인"),
+    ofNumber<std::tan>("탄젠트"),
+    ofNumber<std::asin>("아크사인"),
+    ofNumber<std::acos>("아크코사인"),
+    ofNumber<std::atan>("아크탄젠트"),
     {"각도", "(y: 게이숫자, x: 게이숫자) => 게이숫자", angle},
-    {"라디안으로", OneNumber, ofOne<toRadians>},
-    {"도로", OneNumber, ofOne<toDegrees>},
+    ofNumber<toRadians>("라디안으로"),
+    ofNumber<toDegrees>("도로"),
 
     {"난수", "() => 게이숫자", random},
     {"정수난수", "(처음: 게이숫자, 끝: 게이숫자) => 게이숫자", randomWhole},

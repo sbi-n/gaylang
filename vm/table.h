@@ -98,16 +98,33 @@ public:
     // Whether the keys are exactly 0, 1, 2, ...
     bool isSequence() const { return count_ == array_.size() && arrayCount_ == count_; }
 
-    // Iteration. A cursor is a number, and 보추 marks both the start and the end. Changing and deleting entries keeps
-    // cursors valid. Adding a key does not, since it can move the others.
+    struct Entry {
+        Value key;
+        Value value;
+    };
+
+    // Iteration. A place is where an entry lives: smaller ones are array indices, the others are in entries_.
+    static constexpr uint64_t FirstEntry = uint64_t{1} << 32;
+    static constexpr uint64_t End = UINT64_MAX;
+    // The first place with an entry, from this one on
+    uint64_t placeFrom(uint64_t place) const {
+        return place < array_.size() && !array_[place].isNull() ? place : skipToEntry(place);
+    }
+    Entry entryAt(uint64_t place) const {
+        if (place >= FirstEntry) return entries_[place - FirstEntry];
+        return {Value(static_cast<double>(place)), array_[place]};
+    }
+    // Places stay right when entries change or get deleted. Adding a key can move the others, and changes this number.
+    uint64_t additions() const { return additions_; }
+
+    // In the language, a cursor is a number that has both, and 보추 marks the start and the end.
     bool isCursorValid(Value cursor) const { return cursor.isNull() || decode(cursor).additions == additionStamp(); }
     Value nextCursor(Value cursor) const {
-        const uint64_t place = cursor.isNull() ? 0 : decode(cursor).place + 1;
-        if (place < array_.size() && !array_[place].isNull()) return encode(place);
-        return skipToEntry(place);
+        const uint64_t place = placeFrom(cursor.isNull() ? 0 : decode(cursor).place + 1);
+        return place == End ? Value() : encode(place);
     }
-    Value keyAt(Value cursor) const;
-    Value valueAt(Value cursor) const;
+    Value keyAt(Value cursor) const { return entryAt(decode(cursor).place).key; }
+    Value valueAt(Value cursor) const { return entryAt(decode(cursor).place).value; }
 
     // Where machine code finds the parts, in bytes from the start of the table
     struct Layout {
@@ -120,7 +137,6 @@ public:
     static Layout layout();
     // A cursor packs a place and a stamp into the 53 bits that a number stores exactly. The stamp in the higher bits is
     // the lowest AdditionBits of additions_ when the iteration started.
-    static constexpr uint64_t FirstEntry = uint64_t{1} << 32; // smaller places are array indices, others are in entries_
     static constexpr int PlaceBits = 33;
     static constexpr int AdditionBits = 20;
     // Up to this size, a new table has room for the number of fields that it was created for.
@@ -149,11 +165,6 @@ private:
         return {bits & ((uint64_t{1} << PlaceBits) - 1), bits >> PlaceBits};
     }
 
-    // A 보추 value marks a deleted entry. It stays until the hash grows, so that running iterations keep their place.
-    struct Entry {
-        Value key;
-        Value value;
-    };
     struct Slot {
         int32_t entry; // its index, or -1
         uint32_t hash; // a part of it, which tells most other keys apart without looking at them
@@ -180,8 +191,7 @@ private:
         return entry;
     }
 
-    // The cursor of the first entry at or after a place
-    Value skipToEntry(uint64_t place) const;
+    uint64_t skipToEntry(uint64_t place) const;
     Value getEntry(Value key) const;
     Entry* findEntry(Value key) const;
     void setInArray(size_t index, Value value);
@@ -210,6 +220,7 @@ private:
 
     Storage<Value> array_; // holes are 보추, the last value never is
     size_t arrayCount_ = 0;
+    // A 보추 value marks a deleted entry. It stays until the hash grows, so that running iterations keep their place.
     Storage<Entry> entries_;
     Storage<Slot> slots_; // the size is a power of two. Small tables have none and are searched in order.
     size_t count_ = 0;

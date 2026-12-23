@@ -28,7 +28,10 @@ enum class Opcode : uint8_t {
     FloorDivide,
     Modulo,
     Power,
+    Minimum,     // a = c if that is less than b, and otherwise b
+    Maximum,
     Negate,      // a = -b
+    Math,        // a = the builtin function globals[c] of the number b
     Not,         // a = !b
     Equal,       // a = b == c
     Less,
@@ -74,8 +77,9 @@ enum class Opcode : uint8_t {
     JumpIfLessEqual,
     JumpIfNotLessEqual,
 
-    Return, // return a
-    Rethrow,  // throw the error a that was put off for a `결국`
+    Return,  // return a
+    Error,   // fail with the error a
+    Rethrow, // throw the error a that was put off for a `결국`
 };
 
 struct Instruction {

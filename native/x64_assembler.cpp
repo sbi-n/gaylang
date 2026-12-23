@@ -52,6 +52,11 @@ constexpr Opcode AddDouble{0xF2, false, 0x0F58};
 constexpr Opcode MultiplyDouble{0xF2, false, 0x0F59};
 constexpr Opcode SubtractDouble{0xF2, false, 0x0F5C};
 constexpr Opcode DivideDouble{0xF2, false, 0x0F5E};
+constexpr Opcode MinimumDouble{0xF2, false, 0x0F5D}; // the second operand if they are equal
+constexpr Opcode MaximumDouble{0xF2, false, 0x0F5F};
+constexpr Opcode SquareRootDouble{0xF2, false, 0x0F51};
+constexpr Opcode RoundDouble{0x66, false, 0x0F3A0B};
+constexpr Opcode AndDouble{0, false, 0x0F54};
 constexpr Opcode XorDouble{0, false, 0x0F57};
 constexpr Opcode CompareDouble{0x66, false, 0x0F2E};
 constexpr Opcode ToDouble{0xF2, true, 0x0F2A};
@@ -162,10 +167,17 @@ public:
         emit(MoveToDouble, Gp{Compared.number}, Temporary);
         compute(XorDouble, to, from, Compared);
     }
-    void floor(Fp to, Fp from) override {
-        emit({0x66, false, 0x0F3A0B}, to, from); // roundsd
-        append(uint8_t{9});                      // down, without reporting that it is inexact
+    void absolute(Fp to, Fp from) override {
+        set(Temporary, ~(uint64_t{1} << 63));
+        emit(MoveToDouble, Gp{Compared.number}, Temporary);
+        compute(AndDouble, to, from, Compared);
     }
+    void squareRoot(Fp to, Fp from) override { emit(SquareRootDouble, to, from); }
+    void floor(Fp to, Fp from) override { round(to, from, 9); }
+    void ceiling(Fp to, Fp from) override { round(to, from, 10); }
+    void truncate(Fp to, Fp from) override { round(to, from, 11); }
+    void minimum(Fp to, Fp first, Fp second) override { compute(MinimumDouble, to, second, first); }
+    void maximum(Fp to, Fp first, Fp second) override { compute(MaximumDouble, to, second, first); }
     void toDouble(Fp to, Gp from) override {
         emit(XorDouble, to, to); // the conversion keeps the other half, which would make it wait for the old value
         emit(ToDouble, Gp{to.number}, from);
@@ -350,6 +362,11 @@ private:
         move(to, from);
         emit({0, true, 0xC1}, Gp{direction}, to);
         append(static_cast<uint8_t>(count));
+    }
+    // The mode 8 does not report that the result is inexact, and the rest of it is the direction.
+    void round(Fp to, Fp from, uint8_t mode) {
+        emit(RoundDouble, to, from);
+        append(mode);
     }
     void compute(Opcode opcode, Fp to, Fp left, Fp right) {
         if (to == right && to != left) {

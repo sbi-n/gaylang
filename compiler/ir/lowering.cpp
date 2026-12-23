@@ -693,8 +693,9 @@ Register Lowering::lowerFunctionExpression(const FunctionNode& node, Span span) 
 
 Register Lowering::lowerCall(const CallExpr& expression) {
     const auto* name = tryAs<NameExpr>(expression.callee.get());
-    const bool isLength = name && name->symbol->kind == SymbolKind::Builtin && name->symbol->builtin == Builtin::Len;
-    if (isLength) return emit(Op::Length, {lowerExpression(*expression.arguments.front())}, expression.span);
+    const auto* member = tryAs<MemberExpr>(expression.callee.get());
+    const Symbol* symbol = name ? name->symbol : member ? member->symbol : nullptr;
+    if (symbol && symbol->builtin != Builtin::Ordinary) return lowerBuiltinCall(expression, *symbol);
     if (expression.facts.parent) return lowerParentConstructor(expression);
     if (name && name->symbol->kind == SymbolKind::Class) return lowerCreation(expression, *name->symbol->classInfo);
 
@@ -702,6 +703,31 @@ Register Lowering::lowerCall(const CallExpr& expression) {
     for (const ExprPtr& argument : expression.arguments) args.push_back(lowerExpression(*argument));
     return emitCall(std::move(args), expression.facts, expression.span,
                     name ? name->symbol->functionIndex.value_or(UnknownFunction) : UnknownFunction);
+}
+
+// These have an instruction of their own.
+Register Lowering::lowerBuiltinCall(const CallExpr& expression, const Symbol& callee) {
+    const Span span = expression.span;
+    std::vector<Register> args;
+    for (const ExprPtr& argument : expression.arguments) args.push_back(lowerExpression(*argument));
+    switch (callee.builtin) {
+        case Builtin::Len: return emit(Op::Length, {args.front()}, span);
+        case Builtin::OfNumber: return emit(Op::Math, {args.front()}, span, *callee.globalSlot);
+        case Builtin::Error:
+            terminate({TerminatorKind::Error, {args.front()}, 0, 0, {span}});
+            return newRegister(); // nothing reaches the code that uses it
+        case Builtin::Minimum:
+        case Builtin::Maximum: {
+            if (args.size() == 1) break;
+            Register result = args.front();
+            const Op op = callee.builtin == Builtin::Minimum ? Op::Minimum : Op::Maximum;
+            for (size_t i = 1; i < args.size(); i++) result = emit(op, {result, args[i]}, span);
+            return result;
+        }
+        default: break;
+    }
+    args.insert(args.begin(), readSymbol(callee, span));
+    return emitCall(std::move(args), expression.facts, span);
 }
 
 Register Lowering::lowerMethodCall(const MethodCallExpr& expression) {

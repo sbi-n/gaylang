@@ -33,10 +33,16 @@ void mergeSort(std::vector<Value>& values, ComesFirst comesFirst) {
                 std::copy(values.begin() + begin, values.begin() + end, merged.begin() + begin);
                 continue;
             }
-            for (size_t i = begin; i < end; i++) {
-                const bool takesRight = left == middle || (right < end && comesFirst(values[right], values[left]));
-                merged[i] = values[takesRight ? right++ : left++];
+            size_t next = begin;
+            while (left < middle && right < end) {
+                // Without a branch, since nobody can predict it
+                const bool takesRight = comesFirst(values[right], values[left]);
+                merged[next++] = values[takesRight ? right : left];
+                right += takesRight;
+                left += !takesRight;
             }
+            const auto rest = std::copy(values.begin() + left, values.begin() + middle, merged.begin() + next);
+            std::copy(values.begin() + right, values.begin() + end, rest);
         }
         values.swap(merged);
     }

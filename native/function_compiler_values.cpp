@@ -73,6 +73,45 @@ void FunctionCompiler::emitNegate() {
     write(a, result);
 }
 
+void FunctionCompiler::emitChoice() {
+    const auto [opcode, a, b, c] = *current_;
+    const Fp first = read(b, roles_.freeDoubles[0]);
+    const Fp second = read(c, roles_.freeDoubles[1]);
+    const Fp result = target(a, roles_.freeDoubles[2]);
+    asm_->compare(first, second);
+    asm_->jumpIf(Comparison::Unordered, slow());
+    if (opcode == Opcode::Minimum) {
+        asm_->minimum(result, first, second);
+    } else {
+        asm_->maximum(result, first, second);
+    }
+    write(a, result);
+}
+
+void FunctionCompiler::emitMath() {
+    const auto [opcode, a, b, c] = *current_;
+    const NumberFunction function = numberFunctions()[c];
+    const Fp operand = read(b, roles_.freeDoubles[0]);
+    if (!isNumber(b)) failUnlessNumber(operand);
+
+    using Emit = void (Assembler::*)(Fp, Fp);
+    constexpr std::pair<NumberFunction, Emit> Known[] = {
+        {std::floor, &Assembler::floor},   {std::ceil, &Assembler::ceiling},    {std::trunc, &Assembler::truncate},
+        {std::fabs, &Assembler::absolute}, {std::sqrt, &Assembler::squareRoot},
+    };
+    for (const auto& [known, emit] : Known) {
+        if (known != function) continue;
+        const Fp result = target(a, roles_.freeDoubles[2]);
+        ((*asm_).*emit)(result, operand);
+        return write(a, result);
+    }
+    // The first double is where C++ functions get a number and return one.
+    asm_->move(roles_.freeDoubles[0], operand);
+    asm_->callCpp(reinterpret_cast<const void*>(function));
+    cached_ &= savedHomes_;
+    write(a, roles_.freeDoubles[0]);
+}
+
 void FunctionCompiler::emitComparison(Comparison comparison) {
     const auto [opcode, a, b, c] = *current_;
     asm_->compare(read(b, roles_.freeDoubles[0]), read(c, roles_.freeDoubles[1]));

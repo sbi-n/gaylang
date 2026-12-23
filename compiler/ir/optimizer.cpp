@@ -6,6 +6,7 @@
 #include <cmath>
 #include <iterator>
 #include <map>
+#include <ranges>
 #include <set>
 #include <unordered_map>
 
@@ -71,6 +72,33 @@ std::optional<Constant> fold(Op op, const std::vector<const Constant*>& args) {
     return left && right ? foldNumbers(op, *left, *right) : std::nullopt;
 }
 
+bool neverReturnsNull(Op op) {
+    switch (op) {
+        case Op::Add:
+        case Op::Subtract:
+        case Op::Multiply:
+        case Op::Divide:
+        case Op::FloorDivide:
+        case Op::Modulo:
+        case Op::Power:
+        case Op::Minimum:
+        case Op::Maximum:
+        case Op::Negate:
+        case Op::Not:
+        case Op::Math:
+        case Op::Equal:
+        case Op::Less:
+        case Op::LessEqual:
+        case Op::Concat:
+        case Op::Length:
+        case Op::NewClosure:
+        case Op::NewTable:
+        case Op::NewObject:
+        case Op::IsInstance: return true;
+        default: return false;
+    }
+}
+
 // Replaces registers and variables by what is known about them. A register that is written only once has the same value
 // wherever it is used, because registers are never read before they are written. For the others it matters what happens
 // between two places.
@@ -120,6 +148,11 @@ private:
         for (Register& arg : instruction.args) arg = sourceOf(arg);
         if (const Register source = sourceOfVariable(instruction); source != NoRegister) {
             instruction = {Op::Copy, instruction.dest, {sourceOf(source)}, 0, instruction.origin};
+        }
+        if (instruction.op == Op::RequireValue && isNeverNull(instruction.args[0])) {
+            const Register reg = instruction.args[0];
+            instruction = {Op::Copy, reg, {reg}, 0, instruction.origin}; // does nothing
+            return;
         }
         if (instruction.op == Op::Call) {
             const Instruction* closure = definitionOf(instruction.args[0], Op::NewClosure);
@@ -175,6 +208,12 @@ private:
         if (const Instruction* definition = definitionOf(reg, Op::Constant)) return &function_.constants[definition->index];
         const auto known = constants_.find(reg);
         return known == constants_.end() ? nullptr : &function_.constants[known->second];
+    }
+
+    bool isNeverNull(Register reg) const {
+        if (const Constant* constant = constantIn(reg)) return !std::holds_alternative<std::monostate>(*constant);
+        const Instruction* definition = definitions_[reg].instruction;
+        return definition && neverReturnsNull(definition->op);
     }
 
     Register sourceOf(Register reg) const {
@@ -272,6 +311,168 @@ bool removeBoxes(Function& function) {
     return changed;
 }
 
+// Replaces tables and objects that never leave the function by registers for their fields. This is common after small
+// functions were inlined, like in `더하기(가, 곱하기(나, 2))`.
+class TableRemoval {
+public:
+    explicit TableRemoval(Function& function) : function_(function) {}
+
+    bool run() {
+        findCandidates();
+        for (const Block& block : function_.blocks) {
+            for (const Instruction& instruction : block.instructions) inspect(instruction);
+            for (const Register arg : block.terminator.args) candidates_.erase(arg);
+        }
+        assignRegisters();
+        if (candidates_.empty()) return false;
+        for (Block& block : function_.blocks) {
+            findFirstWrites(block);
+            std::vector<Instruction> instructions;
+            for (Instruction& instruction : block.instructions) replace(instruction, instructions);
+            block.instructions = std::move(instructions);
+        }
+        return true;
+    }
+
+private:
+    enum class KeyKind { Name, Position, Slot };
+    using Key = std::pair<KeyKind, uint32_t>;
+
+    struct Field {
+        Register reg = NoRegister;
+        bool isWrittenFirst = false; // right after the creation. The others start with 보추.
+    };
+    struct Candidate {
+        Op creation;
+        std::map<Key, Field> fields;
+    };
+
+    static bool isCreation(const Instruction& instruction) {
+        return instruction.op == Op::NewTable || instruction.op == Op::NewObject;
+    }
+
+    void findCandidates() {
+        const UseCounts counts(function_);
+        positions_.resize(function_.registerCount);
+        for (const Block& block : function_.blocks) {
+            for (const Instruction& instruction : block.instructions) {
+                const Register dest = instruction.dest;
+                if (dest == NoRegister || counts.definitions[dest] != 1) continue;
+                if (isCreation(instruction)) candidates_[dest].creation = instruction.op;
+                if (instruction.op == Op::Constant) positions_[dest] = positionIn(function_.constants[instruction.index]);
+            }
+        }
+    }
+
+    static std::optional<uint32_t> positionIn(const Constant& constant) {
+        constexpr double Limit = 1000;
+        const auto* number = std::get_if<double>(&constant);
+        if (!number || !(*number >= 0 && *number < Limit) || std::floor(*number) != *number) return std::nullopt;
+        return static_cast<uint32_t>(*number);
+    }
+
+    // The fields of args[0] that an instruction reads into its dest, or sets to the other args. Empty if it does something
+    // else, or if that is not certain.
+    std::vector<Key> keysOf(const Instruction& instruction) const {
+        const uint32_t index = instruction.index;
+        switch (instruction.op) {
+            case Op::GetField:
+            case Op::SetField:
+            case Op::AddField: return {{KeyKind::Name, index}};
+            case Op::GetSlot:
+            case Op::SetSlot: return {{KeyKind::Slot, index}};
+            case Op::GetIndex: {
+                const std::optional<uint32_t> position = positions_[instruction.args[1]];
+                return position ? std::vector{Key{KeyKind::Position, *position}} : std::vector<Key>();
+            }
+            case Op::AppendItems: {
+                std::vector<Key> keys;
+                for (uint32_t i = 1; i < instruction.args.size(); i++) keys.emplace_back(KeyKind::Position, index + i - 1);
+                return keys;
+            }
+            default: return {};
+        }
+    }
+
+    // Drops the candidates that the instruction uses in another way.
+    void inspect(const Instruction& instruction) {
+        const std::vector<Register>& args = instruction.args;
+        const std::vector<Key> keys = keysOf(instruction);
+        for (size_t i = keys.empty() ? 0 : 1; i < args.size(); i++) candidates_.erase(args[i]);
+        const auto found = keys.empty() ? candidates_.end() : candidates_.find(args[0]);
+        if (found == candidates_.end()) return;
+        // An object that is an `아무거나` has no slots here, only names.
+        const bool isSlot = keys.front().first == KeyKind::Slot;
+        if (isSlot != (found->second.creation == Op::NewObject)) {
+            candidates_.erase(found);
+            return;
+        }
+        for (const Key& key : keys) found->second.fields.try_emplace(key);
+    }
+
+    void assignRegisters() {
+        // More of them would cost more than the tables.
+        constexpr size_t MaxFields = 32;
+        constexpr size_t MaxRegisters = 512;
+        size_t total = 0;
+        std::erase_if(candidates_, [&](auto& entry) {
+            std::map<Key, Field>& fields = entry.second.fields;
+            if (fields.size() > MaxFields || total + fields.size() > MaxRegisters) return true;
+            total += fields.size();
+            for (auto& [_, field] : fields) field.reg = function_.registerCount++;
+            return false;
+        });
+    }
+
+    void findFirstWrites(const Block& block) {
+        std::map<Register, std::set<Key>> written; // before anything could read them, seen from the current place
+        for (const Instruction& instruction : block.instructions | std::views::reverse) {
+            const std::vector<Key> keys = keysOf(instruction);
+            if (isCreation(instruction) && candidates_.contains(instruction.dest)) {
+                std::map<Key, Field>& fields = candidates_.at(instruction.dest).fields;
+                for (const Key& key : written[instruction.dest]) fields.at(key).isWrittenFirst = true;
+            } else if (!keys.empty() && candidates_.contains(instruction.args[0])) {
+                std::set<Key>& known = written[instruction.args[0]];
+                if (instruction.dest == NoRegister) {
+                    known.insert(keys.begin(), keys.end());
+                } else {
+                    known.erase(keys.front());
+                }
+            } else if (block.handler && !isPure(instruction.op)) {
+                written.clear(); // after an error here, the handler could read them
+            }
+        }
+    }
+
+    void replace(Instruction& instruction, std::vector<Instruction>& out) {
+        const std::vector<Key> keys = keysOf(instruction);
+        const auto found = isCreation(instruction) ? candidates_.find(instruction.dest)
+                           : keys.empty()          ? candidates_.end()
+                                                   : candidates_.find(instruction.args[0]);
+        if (found == candidates_.end()) {
+            out.push_back(std::move(instruction));
+            return;
+        }
+        const std::map<Key, Field>& fields = found->second.fields;
+        const Origin origin = instruction.origin;
+        if (isCreation(instruction)) {
+            for (const auto& [_, field] : fields) {
+                if (!field.isWrittenFirst) out.push_back({Op::Constant, field.reg, {}, function_.addConstant({}), origin});
+            }
+        } else if (instruction.dest != NoRegister) {
+            out.push_back({Op::Copy, instruction.dest, {fields.at(keys.front()).reg}, 0, origin});
+        } else {
+            for (size_t i = 0; i < keys.size(); i++) {
+                out.push_back({Op::Copy, fields.at(keys[i]).reg, {instruction.args[1 + i]}, 0, origin});
+            }
+        }
+    }
+
+    Function& function_;
+    std::map<Register, Candidate> candidates_;
+    std::vector<std::optional<uint32_t>> positions_; // what registers hold, if it is a possible position in a list
+};
+
 bool removeDeadCode(Function& function) {
     const UseCounts counts(function);
     size_t removed = 0;
@@ -331,7 +532,8 @@ bool combineCopies(Function& function) {
 // ─── Blocks ──────────────────────────────────────────────
 
 bool canThrow(const Block& block) {
-    return block.terminator.kind == TerminatorKind::Rethrow ||
+    const TerminatorKind end = block.terminator.kind;
+    return end == TerminatorKind::Error || end == TerminatorKind::Rethrow ||
            std::ranges::any_of(block.instructions, [](const Instruction& item) { return !isPure(item.op); });
 }
 
@@ -596,9 +798,10 @@ void simplify(Function& function) {
         mergeBlocks(function);
         orderBlocks(function);
         const bool removedBoxes = removeBoxes(function);
+        const bool removedTables = TableRemoval(function).run();
         const bool removedCode = removeDeadCode(function);
         const bool removedCopies = combineCopies(function);
-        if (!removedBranches && !removedBoxes && !removedCode && !removedCopies) break;
+        if (!removedBranches && !removedBoxes && !removedTables && !removedCode && !removedCopies) break;
     }
 }
 

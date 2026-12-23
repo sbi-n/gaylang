@@ -118,7 +118,9 @@ private:
 
     void emitArithmetic();
     void emitModulo();
+    void emitChoice(); // of the smaller or the greater number
     void emitNegate();
+    void emitMath();
     void emitComparison(Comparison comparison);
     void emitCompareAndJump(Comparison comparison);
 

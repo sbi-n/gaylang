@@ -24,7 +24,8 @@ enum class SymbolKind { Variable, Parameter, Function, Class, Builtin };
 
 // Which builtin functions the compiler treats specially
 enum class Builtin {
-    Ordinary, Len, Type,
+    Ordinary, Len, Type, Error, Minimum, Maximum,
+    OfNumber, // see BuiltinDefinition::ofNumber
     Foreign, // from the program around the compiler, so nobody knows what it does with its arguments
 };
 

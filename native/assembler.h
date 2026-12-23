@@ -111,7 +111,14 @@ public:
     virtual void multiply(Fp to, Fp left, Fp right) = 0;
     virtual void divide(Fp to, Fp left, Fp right) = 0;
     virtual void negate(Fp to, Fp from) = 0;
+    virtual void absolute(Fp to, Fp from) = 0;
+    virtual void squareRoot(Fp to, Fp from) = 0;
     virtual void floor(Fp to, Fp from) = 0;
+    virtual void ceiling(Fp to, Fp from) = 0;
+    virtual void truncate(Fp to, Fp from) = 0;
+    // The second number if it is less or greater, and otherwise the first one. None of them is NaN.
+    virtual void minimum(Fp to, Fp first, Fp second) = 0;
+    virtual void maximum(Fp to, Fp first, Fp second) = 0;
     virtual void toDouble(Fp to, Gp from) = 0; // from an integer with a sign
     // Goes to otherwise if it is not a whole number that fits. A negative one either does so too, or becomes a huge one
     // without a sign. A number that is too large can also become a huge one. -0 becomes 0.

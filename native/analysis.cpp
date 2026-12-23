@@ -113,8 +113,7 @@ void Analysis::findFacts() {
             for (uint32_t i = begin; i < end; i++) apply(code_.instructions[i], facts);
 
             const Instruction& last = code_.instructions[end - 1];
-            const bool canFallThrough =
-                last.opcode != Opcode::Jump && last.opcode != Opcode::Return && last.opcode != Opcode::Rethrow;
+            const bool canFallThrough = last.opcode != Opcode::Jump && last.opcode < Opcode::Return;
             if (isJump(last.opcode)) {
                 const uint32_t target = blockAt_[targetOf(last, end - 1)];
                 changed |= enter(target, facts) && target <= block; // later blocks still come in this round
@@ -158,10 +157,13 @@ void Analysis::apply(const Instruction& instruction, std::span<Fact> facts) cons
         case Opcode::FloorDivide:
         case Opcode::Modulo:
         case Opcode::Power:
+        case Opcode::Minimum:
+        case Opcode::Maximum:
             proveNumbers(b, c);
             result = Number;
             break;
         case Opcode::Negate:
+        case Opcode::Math:
             prove(b, Number);
             result = Number;
             break;

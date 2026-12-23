@@ -104,6 +104,7 @@ private:
     Register lowerTable(const TableExpr& expression);
     Register lowerFunctionExpression(const FunctionNode& node, Span span);
     Register lowerCall(const CallExpr& expression);
+    Register lowerBuiltinCall(const CallExpr& expression, const Symbol& callee);
     Register lowerMethodCall(const MethodCallExpr& expression);
     Register emitCall(std::vector<Register> args, const CallFacts& facts, Span span, uint32_t function = UnknownFunction);
     Register emitBinary(BinaryOperator op, Register left, Register right, bool isText, Span span);

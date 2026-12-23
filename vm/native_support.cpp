@@ -16,14 +16,12 @@ struct NativeSupport {
         VirtualMachine& vm = *state.vm;
         try {
             run(vm);
-            return true;
+            return !vm.error_;
         } catch (RuntimeError& error) {
-            vm.nativeError_ = std::move(error);
+            return vm.fail(std::move(error), i + 1);
         } catch (const std::bad_alloc&) {
-            vm.nativeError_.emplace("Out of memory");
+            return vm.fail(RuntimeError("Out of memory"), i + 1);
         }
-        state.top->next = i + 1;
-        return false;
     }
 
     template <Opcode Op>

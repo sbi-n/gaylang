@@ -8,7 +8,6 @@
 #include <array>
 #include <deque>
 #include <functional>
-#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <random>
@@ -70,8 +69,9 @@ public:
 
     // Calls a function to its end. This can run any code: it may change tables, collect garbage and throw a RuntimeError.
     // The arguments stay alive during the call. Other new values need keep.
-    Value call(Value function, std::initializer_list<Value> arguments) {
-        return call(function, {arguments.begin(), arguments.size()}, false);
+    template <size_t Count>
+    Value call(Value function, const Value (&arguments)[Count]) {
+        return call(function, std::span<const Value, Count>(arguments), false);
     }
     // Keeps a value alive until the running builtin function returns. It can be replaced through the reference.
     Value& keep(Value value);
@@ -90,6 +90,8 @@ public:
 private:
     friend struct NativeSupport;
 
+    static constexpr size_t StackSize = 1 << 20;
+
     struct FreeDeleter {
         void operator()(void* memory) const { std::free(memory); }
     };
@@ -105,21 +107,32 @@ private:
         explicit Activation(const Frame& frame);
     };
 
-    Value call(Value function, std::span<const Value> arguments, bool isChecked);
+    template <size_t Count>
+    Value call(Value function, std::span<const Value, Count> arguments, bool isChecked);
     // Runs the top frame and everything it calls, until `stop` is the top frame. Returns the result.
     Value runUntil(Frame* stop);
-    Value execute(Frame* stop);
-    void interpret(); // until machine code goes on, or the run ends
-    void runNative(Frame* stop); // until the interpreter goes on, or the run ends
+    void handleError(Frame* stop); // throws it if no frame after `stop` does
+    void interpret(); // until machine code goes on, the run ends or there is an error
+    void runNative(); // until the interpreter goes on, the run ends or there is an error
     // Runs an instruction of the top frame, which `here` belongs to. op is its opcode.
-    // Returns false if the interpreter cannot go on, because the top frame is another one that it does not run.
+    // Returns false if the interpreter cannot go on: the top frame is one that it does not run, or there is an error.
     bool perform(Opcode op, const Instruction& i, Activation& here);
+    // Fails at the instruction before next.
+    bool fail(RuntimeError error, const Instruction* next) {
+        state_.top->next = next;
+        error_ = std::move(error);
+        return false;
+    }
     // Starts a call. The arguments are copied later. registers must be free.
     void pushFrame(Closure* closure, Value* registers, uint16_t result);
     // Calls anything but a closure. The arguments are already in the free part of the stack.
     Value callBuiltin(Value callee, Value* arguments, size_t count);
     // For a call that has no room, or is not allowed any more
     [[noreturn]] void failCall() const;
+    // Fails if the stack has no room for so many values from top on.
+    void requireRoom(const Value* top, size_t count) const {
+        if (count > static_cast<size_t>(stack_.get() + StackSize - top)) [[unlikely]] failCall();
+    }
     // Reserves a part of the stack.
     Value* claimStack(size_t count) const;
     Value* stackTop() const;
@@ -175,6 +188,7 @@ private:
     std::array<Value, 128> asciiCharacters_; // created on first use, and kept alive by internedStrings_
     Handles handles_;
     std::vector<Value> globals_;
+    const std::span<const NumberFunction> numberFunctions_ = numberFunctions();
     std::mt19937_64 random_;
     std::string joined_; // for join, so that it needs no new memory every time
 
@@ -182,7 +196,8 @@ private:
     std::unique_ptr<Frame[], FreeDeleter> frames_; // the first one is not a call, it is the top if nothing runs
     ExecutionState state_;
     std::unique_ptr<native::NativeCode> native_; // created for the first function that wants it
-    std::optional<RuntimeError> nativeError_;    // what machine code failed with, until it has returned
+    // What the top frame failed with, until runUntil handles it. C++ exceptions are slow, so only C++ functions use them.
+    std::optional<RuntimeError> error_;
     // The end of the arguments and kept values of the builtin function that is running
     Value* builtinTop_;
     size_t nesting_ = 0; // how many builtin functions are waiting for a function they called

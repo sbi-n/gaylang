@@ -1,6 +1,7 @@
 #include "library/library.h"
 
 #include <array>
+#include <vector>
 
 namespace gay {
 
@@ -25,6 +26,18 @@ std::span<const Library> libraries() {
         {"게이블", TableLibrary},
         {"게이문자열", StringLibrary},
     }};
+    return all;
+}
+
+std::span<const NumberFunction> numberFunctions() {
+    static const std::vector<NumberFunction> all = [] {
+        std::vector<NumberFunction> functions;
+        for (const Library& library : libraries()) {
+            for (const BuiltinDefinition& member : library.members) functions.push_back(member.ofNumber);
+            if (library.name) functions.push_back(nullptr); // its table
+        }
+        return functions;
+    }();
     return all;
 }
 

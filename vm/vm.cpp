@@ -20,7 +20,6 @@ namespace gay {
 
 namespace {
 
-constexpr size_t StackSize = 1 << 20;
 constexpr size_t MaxFrames = 100'000;
 constexpr size_t MaxNesting = 200; // callbacks inside callbacks: each level also takes some of the C++ stack
 constexpr size_t MaxStringSize = size_t{1} << 29;
@@ -151,15 +150,20 @@ Value VirtualMachine::run(uint32_t functionIndex) {
 Value VirtualMachine::runUntil(Frame* stop) {
     const void* const end = native_ ? native_->endOfRun() : this; // without machine code, only its presence matters
     const Restored native(stop->native, end);
-    while (true) {
-        std::optional<RuntimeError> error;
-        try {
-            return execute(stop);
-        } catch (RuntimeError& thrown) {
-            error = std::move(thrown);
+    while (state_.top != stop) {
+        if (state_.top->native) {
+            runNative();
+        } else {
+            interpret();
         }
-        if (!unwind(*error, stop)) throw std::move(*error);
+        if (error_) [[unlikely]] handleError(stop);
     }
+    return state_.returned;
+}
+
+void VirtualMachine::handleError(Frame* stop) {
+    RuntimeError error = std::move(*std::exchange(error_, std::nullopt));
+    if (!unwind(error, stop)) throw error;
 }
 
 // ─── Calls and errors ────────────────────────────────
@@ -172,7 +176,7 @@ Value* VirtualMachine::stackTop() const {
 
 Value* VirtualMachine::claimStack(size_t count) const {
     Value* const top = stackTop();
-    if (count > static_cast<size_t>(stack_.get() + StackSize - top)) [[unlikely]] failCall();
+    requireRoom(top, count);
     return top;
 }
 
@@ -190,7 +194,8 @@ Value VirtualMachine::callBuiltin(Value callee, Value* arguments, size_t count) 
     return builtin->code(*this, Arguments(*builtin, {arguments, count}));
 }
 
-Value VirtualMachine::call(Value function, std::span<const Value> arguments, bool isChecked) {
+template <size_t Count>
+Value VirtualMachine::call(Value function, std::span<const Value, Count> arguments, bool isChecked) {
     Value* const values = claimStack(arguments.size());
     std::ranges::copy(arguments, values);
     Closure* closure = asClosure(function);
@@ -201,11 +206,18 @@ Value VirtualMachine::call(Value function, std::span<const Value> arguments, boo
     const Restored nesting(nesting_, nesting_ + 1);
     Frame* const stop = state_.top;
     pushFrame(closure, builtinTop_, 0);
-    const size_t passed = std::min<size_t>(arguments.size(), closure->function->code->parameterCount);
-    std::copy_n(values, passed, state_.top->registers);
+    const size_t wanted = closure->function->code->parameterCount;
+    for (size_t i = 0; i < arguments.size(); i++) {
+        if (i < wanted) state_.top->registers[i] = arguments[i];
+    }
     if (isChecked) checkArguments();
     return runUntil(stop);
 }
+template Value VirtualMachine::call(Value function, std::span<const Value> arguments, bool isChecked);
+// With a fixed number of arguments, no loops are left.
+template Value VirtualMachine::call(Value function, std::span<const Value, 1> arguments, bool isChecked);
+template Value VirtualMachine::call(Value function, std::span<const Value, 2> arguments, bool isChecked);
+template Value VirtualMachine::call(Value function, std::span<const Value, 3> arguments, bool isChecked);
 
 Value& VirtualMachine::keep(Value value) {
     if (builtinTop_ == stack_.get() + StackSize) failCall();
@@ -394,30 +406,10 @@ void VirtualMachine::setIndex(Value object, Value key, Value value) {
 
 // ─── Execution ─────────────────────────────────────────────
 
-Value VirtualMachine::execute(Frame* stop) {
-    while (state_.top != stop) {
-        if (state_.top->native) {
-            runNative(stop);
-        } else {
-            interpret();
-        }
-    }
-    return state_.returned;
-}
-
-void VirtualMachine::runNative(Frame* stop) {
-    switch (native_->enter(state_)) {
-        case native::Exit::Called: break;
-        case native::Exit::Returned:
-            // At the end of a run, C++ code gets the result.
-            if (!state_.top->native) state_.top->registers[state_.top[1].result] = state_.returned;
-            break;
-        case native::Exit::Failed: {
-            RuntimeError error = std::move(*std::exchange(nativeError_, std::nullopt));
-            if (!unwind(error, stop)) throw error;
-            break;
-        }
-    }
+void VirtualMachine::runNative() {
+    // At the end of a run, C++ code gets the result.
+    if (native_->enter(state_) != native::Exit::Returned || state_.top->native) return;
+    state_.top->registers[state_.top[1].result] = state_.returned;
 }
 
 void VirtualMachine::interpret() {
@@ -428,13 +420,10 @@ void VirtualMachine::interpret() {
             if (i.opcode > Opcode::Rethrow) std::unreachable(); // saves a range check per instruction
             if (!perform(i.opcode, i, here)) return;
         }
-    } catch (const RuntimeError&) {
-        // The frames know where it happened.
-        state_.top->next = here.next;
-        throw;
+    } catch (RuntimeError& error) {
+        fail(std::move(error), here.next);
     } catch (const std::bad_alloc&) {
-        state_.top->next = here.next;
-        throw RuntimeError("Out of memory");
+        fail(RuntimeError("Out of memory"), here.next);
     }
 }
 

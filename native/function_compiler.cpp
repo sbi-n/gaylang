@@ -22,11 +22,14 @@ void visitNumbers(const Instruction& instruction, Visit visit) {
         case Opcode::Divide:
         case Opcode::FloorDivide:
         case Opcode::Modulo:
+        case Opcode::Minimum:
+        case Opcode::Maximum:
             visit(b, false);
             visit(c, false);
             visit(a, true);
             break;
         case Opcode::Negate:
+        case Opcode::Math:
         case Opcode::Move:
             visit(b, false);
             visit(a, true);
@@ -439,6 +442,9 @@ void FunctionCompiler::emit() {
         case Opcode::Divide:
         case Opcode::FloorDivide: emitArithmetic(); break;
         case Opcode::Modulo: emitModulo(); break;
+        case Opcode::Minimum:
+        case Opcode::Maximum: emitChoice(); break;
+        case Opcode::Math: emitMath(); break;
         case Opcode::Negate: emitNegate(); break;
         case Opcode::Not:
             asm_->load(first, at(b));
@@ -507,6 +513,7 @@ void FunctionCompiler::emit() {
         case Opcode::GetMember:
         case Opcode::SetMember:
         case Opcode::IsInstance: performCurrent(); break;
+        case Opcode::Error:
         case Opcode::Rethrow:
             performCurrent(); // always fails
             isReachable_ = false;

@@ -28,7 +28,10 @@ Opcode opcodeFor(ir::Op op) {
         case ir::Op::FloorDivide: return Opcode::FloorDivide;
         case ir::Op::Modulo: return Opcode::Modulo;
         case ir::Op::Power: return Opcode::Power;
+        case ir::Op::Minimum: return Opcode::Minimum;
+        case ir::Op::Maximum: return Opcode::Maximum;
         case ir::Op::Negate: return Opcode::Negate;
+        case ir::Op::Math: return Opcode::Math;
         case ir::Op::Not: return Opcode::Not;
         case ir::Op::Equal: return Opcode::Equal;
         case ir::Op::Less: return Opcode::Less;
@@ -210,6 +213,7 @@ private:
             case ir::Op::FindMethod: push({opcode, a, arg(0), narrow(constant(index))}, origin); return;
             case ir::Op::SetField:
             case ir::Op::AddField: push({opcode, arg(0), arg(1), narrow(constant(index))}, origin); return;
+            case ir::Op::Math:
             case ir::Op::GetSlot:
             case ir::Op::GetMethod:
             case ir::Op::IsInstance: push({opcode, a, arg(0), narrow(index)}, origin); return;
@@ -254,10 +258,11 @@ private:
 
     void emitTerminator(const ir::Terminator& terminator, ir::BlockId next) {
         const Origin origin = terminator.origin;
-        if (terminator.kind == ir::TerminatorKind::Return || terminator.kind == ir::TerminatorKind::Rethrow) {
-            const bool isReturn = terminator.kind == ir::TerminatorKind::Return;
-            push({isReturn ? Opcode::Return : Opcode::Rethrow, physical(terminator.args[0])}, origin);
-            return;
+        switch (terminator.kind) {
+            case ir::TerminatorKind::Return: push({Opcode::Return, physical(terminator.args[0])}, origin); return;
+            case ir::TerminatorKind::Error: push({Opcode::Error, physical(terminator.args[0])}, origin); return;
+            case ir::TerminatorKind::Rethrow: push({Opcode::Rethrow, physical(terminator.args[0])}, origin); return;
+            default: break;
         }
         if (terminator.kind == ir::TerminatorKind::Jump) {
             if (terminator.target != next) emitJump({Opcode::Jump}, terminator.target, origin);

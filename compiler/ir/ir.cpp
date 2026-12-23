@@ -34,7 +34,10 @@ const char* nameOf(Op op) {
         case Op::FloorDivide: return "floor_divide";
         case Op::Modulo: return "modulo";
         case Op::Power: return "power";
+        case Op::Minimum: return "minimum";
+        case Op::Maximum: return "maximum";
         case Op::Negate: return "negate";
+        case Op::Math: return "math";
         case Op::Not: return "not";
         case Op::Equal: return "equal";
         case Op::Less: return "less";
@@ -96,6 +99,7 @@ std::string printInstruction(const Function& function, const Instruction& instru
         case Op::GetFixed:
         case Op::SetGlobal:
         case Op::GetCapture:
+        case Op::Math:
         case Op::NewObject:
         case Op::GetSlot:
         case Op::SetSlot:
@@ -122,6 +126,7 @@ std::string printTerminator(const Terminator& terminator) {
         case TerminatorKind::BranchLess: return "    branch_less" + args + targets + "\n";
         case TerminatorKind::BranchLessEqual: return "    branch_less_equal" + args + targets + "\n";
         case TerminatorKind::Return: return "    return" + args + "\n";
+        case TerminatorKind::Error: return "    error" + args + "\n";
         case TerminatorKind::Rethrow: return "    rethrow" + args + "\n";
     }
     return "";

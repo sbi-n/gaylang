@@ -142,7 +142,13 @@ public:
     void multiply(Fp to, Fp left, Fp right) override { emit(0x1E600800, to, left, right); }
     void divide(Fp to, Fp left, Fp right) override { emit(0x1E601800, to, left, right); }
     void negate(Fp to, Fp from) override { emit(0x1E614000, to, from); }
+    void absolute(Fp to, Fp from) override { emit(0x1E60C000, to, from); }
+    void squareRoot(Fp to, Fp from) override { emit(0x1E61C000, to, from); }
     void floor(Fp to, Fp from) override { emit(0x1E654000, to, from); }
+    void ceiling(Fp to, Fp from) override { emit(0x1E64C000, to, from); }
+    void truncate(Fp to, Fp from) override { emit(0x1E65C000, to, from); }
+    void minimum(Fp to, Fp first, Fp second) override { select(to, second, first, Condition::Negative); }
+    void maximum(Fp to, Fp first, Fp second) override { select(to, second, first, Condition::Above); }
     void toDouble(Fp to, Gp from) override { emit(0x9E620000, Gp{to.number}, from); }
     void toInteger(Gp to, Fp from, Label otherwise) override {
         emit(0x9E780000, to, Gp{from.number}); // fcvtzs
@@ -317,6 +323,12 @@ private:
         for (uint8_t reg = 8; reg < 16; reg += 2, offset += 16) {
             accessPair(0x6D000000 | load, Gp{reg}, Gp{static_cast<uint8_t>(reg + 1)}, {StackPointer, offset});
         }
+    }
+
+    // The left one if it compares like this to the right one, and otherwise the right one
+    void select(Fp to, Fp left, Fp right, Condition condition) {
+        compare(left, right);
+        emit(0x1E600C00 | static_cast<uint32_t>(condition) << 12, to, left, right); // fcsel
     }
 
     // ubfm, which most shifts are made of

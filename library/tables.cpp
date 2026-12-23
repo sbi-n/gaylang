@@ -202,7 +202,10 @@ Value maximum(VirtualMachine& vm, const Arguments& arguments) {
 Value map(VirtualMachine& vm, const Arguments& arguments) {
     const Value function = arguments.function(1);
     NewTable result(vm);
-    for (const auto [key, value] : Entries(arguments.table(0))) result.set(key, vm.call(function, {value, key}));
+    for (const auto [key, value] : Entries(arguments.table(0))) {
+        const Value changed = vm.call(function, {value, key});
+        result.table().set(vm.heap().pool(), key, changed);
+    }
     return result.value();
 }
 

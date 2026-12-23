@@ -13,28 +13,26 @@ namespace gay {
 // The body may call gay-lang code that changes the table.
 class Entries {
 public:
-    struct Entry {
-        Value key;
-        Value value;
-    };
-
     class Iterator {
     public:
-        explicit Iterator(const Table& table) : table_(table), cursor_(table.nextCursor({})) {}
+        explicit Iterator(const Table& table) : table_(table), place_(table.placeFrom(0)), additions_(table.additions()) {}
 
-        Entry operator*() const { return {table_.keyAt(cursor_), table_.valueAt(cursor_)}; }
+        Table::Entry operator*() const { return table_.entryAt(place_); }
         Iterator& operator++() {
-            if (!table_.isCursorValid(cursor_)) {
-                throw RuntimeError("Keys were added to this table or moved while iterating over it");
-            }
-            cursor_ = table_.nextCursor(cursor_);
+            if (table_.additions() != additions_) [[unlikely]] fail();
+            place_ = table_.placeFrom(place_ + 1);
             return *this;
         }
-        bool operator==(std::default_sentinel_t) const { return cursor_.isNull(); }
+        bool operator==(std::default_sentinel_t) const { return place_ == Table::End; }
 
     private:
+        [[noreturn]] static void fail() {
+            throw RuntimeError("Keys were added to this table or moved while iterating over it");
+        }
+
         const Table& table_;
-        Value cursor_;
+        uint64_t place_;
+        const uint64_t additions_;
     };
 
     explicit Entries(const Table& table) : table_(table) {}

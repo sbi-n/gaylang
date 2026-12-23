@@ -25,7 +25,10 @@ const char* nameOf(Opcode opcode) {
         case Opcode::FloorDivide: return "FloorDivide";
         case Opcode::Modulo: return "Modulo";
         case Opcode::Power: return "Power";
+        case Opcode::Minimum: return "Minimum";
+        case Opcode::Maximum: return "Maximum";
         case Opcode::Negate: return "Negate";
+        case Opcode::Math: return "Math";
         case Opcode::Not: return "Not";
         case Opcode::Equal: return "Equal";
         case Opcode::Less: return "Less";
@@ -65,6 +68,7 @@ const char* nameOf(Opcode opcode) {
         case Opcode::JumpIfLessEqual: return "JumpIfLessEqual";
         case Opcode::JumpIfNotLessEqual: return "JumpIfNotLessEqual";
         case Opcode::Return: return "Return";
+        case Opcode::Error: return "Error";
         case Opcode::Rethrow: return "Rethrow";
     }
     return "?";
@@ -103,6 +107,7 @@ std::string printOperands(const Program& program, const FunctionCode& function, 
         case Opcode::LoadNull:
         case Opcode::RequireValue:
         case Opcode::Return:
+        case Opcode::Error:
         case Opcode::Rethrow: return A;
         case Opcode::LoadBoolean: return A + " " + (d ? "찐" : "구라");
         case Opcode::LoadConstant: return A + " " + printConstant(program, function.constants[d]);
@@ -122,6 +127,7 @@ std::string printOperands(const Program& program, const FunctionCode& function, 
         case Opcode::AppendItems:
             return A + " [" + std::to_string(listItem(0)) + "...] " + registerList(function, d + 2, listItem(1));
         case Opcode::GetCaptureOf:
+        case Opcode::Math:
         case Opcode::GetSlot:
         case Opcode::SetSlot:
         case Opcode::GetMethod: return A + " " + B + " #" + std::to_string(c);

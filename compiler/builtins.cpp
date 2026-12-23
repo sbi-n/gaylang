@@ -30,8 +30,15 @@ bool isHarmless(TypeStore& store, const Type* type) {
     });
 }
 
-Builtin kindOf(const std::string& name) {
-    return name == "len" ? Builtin::Len : name == "type" ? Builtin::Type : Builtin::Ordinary;
+Builtin kindOf(const Library& library, const BuiltinDefinition& member) {
+    if (member.ofNumber) return Builtin::OfNumber;
+    const std::string name = std::string(library.name ? library.name : "") + "." + member.name;
+    if (name == ".len") return Builtin::Len;
+    if (name == ".type") return Builtin::Type;
+    if (name == ".error") return Builtin::Error;
+    if (name == "수학.최소") return Builtin::Minimum;
+    if (name == "수학.최대") return Builtin::Maximum;
+    return Builtin::Ordinary;
 }
 
 void declareType(SymbolArena& symbols, const std::string& name, const Type* type, Scope& scope) {
@@ -88,7 +95,7 @@ void declareBuiltinValues(TypeStore& store, SymbolArena& symbols, const Scope& t
             const Type* type = table.findField(store.stringLiteral(member.name))->type;
             Symbol* symbol = declareValue(symbols, member.name, type, *members);
             symbol->isHarmless = isHarmless(store, type);
-            if (!library.name) symbol->builtin = kindOf(member.name);
+            symbol->builtin = kindOf(library, member);
             if (!member.function) symbol->constant = member.constant;
         }
         if (!library.name) continue;

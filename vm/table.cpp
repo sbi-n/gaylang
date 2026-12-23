@@ -347,24 +347,14 @@ void Table::copyFrom(Pool& pool, const Table& other) {
 
 // ─── Iteration ─────────────────────────────────────────────
 
-Value Table::skipToEntry(uint64_t place) const {
+uint64_t Table::skipToEntry(uint64_t place) const {
     for (; place < array_.size(); place++) {
-        if (!array_[place].isNull()) return encode(place);
+        if (!array_[place].isNull()) return place;
     }
     for (place = std::max(place, FirstEntry); place - FirstEntry < entries_.size(); place++) {
-        if (!entries_[place - FirstEntry].value.isNull()) return encode(place);
+        if (!entries_[place - FirstEntry].value.isNull()) return place;
     }
-    return {};
-}
-
-Value Table::keyAt(Value cursor) const {
-    const uint64_t place = decode(cursor).place;
-    return place < FirstEntry ? Value(static_cast<double>(place)) : entries_[place - FirstEntry].key;
-}
-
-Value Table::valueAt(Value cursor) const {
-    const uint64_t place = decode(cursor).place;
-    return place < FirstEntry ? array_[place] : entries_[place - FirstEntry].value;
+    return End;
 }
 
 Table::Layout Table::layout() {

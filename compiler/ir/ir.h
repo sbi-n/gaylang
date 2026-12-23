@@ -35,7 +35,9 @@ enum class Op {
     NewClosure,    // dest = function index, capturing args
 
     Add, Subtract, Multiply, Divide, FloorDivide, Modulo, Power,
+    Minimum, Maximum,
     Negate, Not,
+    Math,          // dest = the builtin function globals[index] of the number args[0]
     Equal, Less, LessEqual,
     Concat,        // dest = args converted to strings and joined
     Length,
@@ -89,6 +91,7 @@ enum class TerminatorKind {
     BranchLess,
     BranchLessEqual,
     Return,      // return args[0]
+    Error,       // fail with the error args[0]
     Rethrow,     // throw the error args[0] that was put off for a `결국`
 };
 

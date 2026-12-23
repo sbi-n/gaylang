@@ -97,6 +97,19 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
         case Opcode::FloorDivide: arithmetic("~/", numeric::floorDivide); break;
         case Opcode::Modulo: arithmetic("%", numeric::floorModulo); break;
         case Opcode::Power: arithmetic("**", [](double x, double y) { return std::pow(x, y); }); break;
+        case Opcode::Minimum:
+            arithmetic("수학.최소", [](double x, double y) { return y < x || std::isnan(y) ? y : x; });
+            break;
+        case Opcode::Maximum:
+            arithmetic("수학.최대", [](double x, double y) { return y > x || std::isnan(y) ? y : x; });
+            break;
+        case Opcode::Math:
+            if (r[i.b].isNumber()) [[likely]] {
+                r[i.a] = Value(numberFunctions_[i.c](r[i.b].number()));
+            } else {
+                r[i.a] = callBuiltin(globals_[i.c], &r[i.b], 1); // fails
+            }
+            break;
         case Opcode::Negate:
             if (!r[i.b].isNumber()) failArithmetic(r[i.b], r[i.b], "-");
             r[i.a] = Value(-r[i.b].number());
@@ -215,7 +228,7 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
             break;
         }
         case Opcode::RequireValue:
-            if (r[i.a].isNull()) throw RuntimeError("`!` used on a value that is `보추`");
+            if (r[i.a].isNull()) [[unlikely]] return fail(RuntimeError("`!` used on a value that is `보추`"), here.next);
             break;
         case Opcode::CheckStop:
             if (isStopping()) [[unlikely]] failCall();
@@ -229,7 +242,8 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
             Closure* closure = asClosure(callee);
             state_.top->next = here.next;
             if (!closure) [[unlikely]] {
-                Value* values = claimStack(arguments.size());
+                Value* values = r + here.code->registerCount;
+                requireRoom(values, arguments.size());
                 for (size_t k = 0; k < arguments.size(); k++) values[k] = r[arguments[k]];
                 r[i.a] = callBuiltin(callee, values, arguments.size());
                 collectIfNeeded();
@@ -267,7 +281,8 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
             here.registers[result] = returned;
             break;
         }
-        case Opcode::Rethrow: throw RuntimeError(std::move(static_cast<PendingError*>(r[i.a].object())->error));
+        case Opcode::Error: return fail(RuntimeError(r[i.a]), here.next);
+        case Opcode::Rethrow: return fail(std::move(static_cast<PendingError*>(r[i.a].object())->error), here.next);
     }
     return true;
 }

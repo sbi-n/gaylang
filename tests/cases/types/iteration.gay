@@ -1,14 +1,14 @@
 // A table without another name shows all of its fields, so the types are exact.
 쪼이고 재고 = { 사과: 3, 배: 0 }
 조이고 합 = 0
-팡팡 (이름, 개수 in 재고) {
+팡팡 (이름, 개수 인 재고) {
     합 += 개수
     쪼이고 키: "사과" | "배" = 이름
 }
 
 // A table that was passed in may have hidden fields.
 게이함수 세기(t: { 사과: 게이숫자 }) {
-    팡팡 (이름, 개수 in t) {
+    팡팡 (이름, 개수 인 t) {
         합 += 개수 // error: got `모름`
     }
 }
@@ -16,7 +16,7 @@
 
 // A [key]: value type has no hidden fields, so a table with other fields does not fit.
 게이함수 더하기(t: { [게이문자열]: 게이숫자 }) {
-    팡팡 (_, 개수 in t) { 합 += 개수 }
+    팡팡 (_, 개수 인 t) { 합 += 개수 }
 }
 더하기({ 사과: 1, 배: 2 })
 유형 이름있는목록 = { 이름: 게이문자열, [게이숫자]: 게이숫자 }
@@ -24,5 +24,5 @@
     쪼이고 그냥목록: 게이숫자[] = t // error: Type mismatch
 }
 
-팡팡 (x in 3) {} // error: Only tables and strings can be iterated
-팡팡 (i, v in [1]) { i = 2 } // error: Cannot reassign
+팡팡 (x 인 3) {} // error: Only tables and strings can be iterated
+팡팡 (i, v 인 [1]) { i = 2 } // error: Cannot reassign

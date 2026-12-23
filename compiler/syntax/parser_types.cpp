@@ -18,7 +18,7 @@ TypeExprPtr Parser::parseReturnAnnotation() {
     return match(TokenKind::Colon) ? parseReturnType() : nullptr;
 }
 
-// `x in T` as a return type says that the function finds out whether x is a T. With a `?` after it, it is a condition.
+// `x 인 T` as a return type says that the function finds out whether x is a T. With a `?` after it, it is a condition.
 TypeExprPtr Parser::parseReturnType() {
     if (check(TokenKind::Identifier) && peek(1).kind == TokenKind::In) {
         const Token name = peek();
@@ -36,7 +36,7 @@ TypeExprPtr Parser::parseReturnType() {
     return parseType();
 }
 
-// T in U ? X : Y
+// T 인 U ? X : Y
 TypeExprPtr Parser::parseType() {
     const Span begin = peek().span;
     NestingScope nesting(*this);
@@ -47,7 +47,7 @@ TypeExprPtr Parser::parseType() {
     node->subject = std::move(subject);
     node->pattern = parseUnionType();
     if (!match(TokenKind::Question)) {
-        fail(peek(), "Expected `?`", "a condition is written `T in U ? X : Y`; only the return type of a function can be `x in T`");
+        fail(peek(), "Expected `?`", "a condition is written `T 인 U ? X : Y`; only the return type of a function can be `x 인 T`");
     }
     node->whenTrue = parseType();
     expect(TokenKind::Colon, "`:`");
@@ -244,7 +244,7 @@ TypeExprPtr Parser::parseTableType() {
 
     auto node = std::make_unique<TableTypeExpr>();
     while (!check(TokenKind::RightBrace)) {
-        if (isMappedTypeAhead()) fail(peek(), "`[K in ...]` must be alone in its `{ }`", "combine two types with `&`");
+        if (isMappedTypeAhead()) fail(peek(), "`[K 인 ...]` must be alone in its `{ }`", "combine two types with `&`");
         const Token& next = peek(1);
         const bool isReadonly = check(TokenKind::Readonly) && next.kind != TokenKind::Colon && next.kind != TokenKind::Question;
         const Span entryBegin = peek().span;
@@ -281,7 +281,7 @@ bool Parser::isMappedTypeAhead() const {
            peek(ahead + 2).kind == TokenKind::In;
 }
 
-// { 리드온리 [K in Keys => Name]?: Value }
+// { 리드온리 [K 인 Keys => Name]?: Value }
 TypeExprPtr Parser::parseMappedType(Span begin) {
     using Change = MappedTypeExpr::Change;
     auto node = std::make_unique<MappedTypeExpr>();
@@ -314,7 +314,7 @@ TypeExprPtr Parser::parseMappedType(Span begin) {
     expect(TokenKind::Colon, "`:`");
     node->value = parseType();
     if (!match(TokenKind::Comma)) match(TokenKind::Semicolon);
-    if (!check(TokenKind::RightBrace)) fail(peek(), "`[K in ...]` must be alone in its `{ }`", "combine two types with `&`");
+    if (!check(TokenKind::RightBrace)) fail(peek(), "`[K 인 ...]` must be alone in its `{ }`", "combine two types with `&`");
     advance();
     return finish(std::move(node), begin);
 }

@@ -261,7 +261,7 @@ bool Subtyping::acceptsArguments(const FunctionType& from, const FunctionType& t
 bool Subtyping::fitsPredicate(const FunctionType& from, const FunctionType& to) {
     if (!to.predicate) return true;
     const size_t position = to.predicate->parameter;
-    // `(x: 게이숫자) => x > 3` also returns `x in 게이숫자`, because x never is anything else.
+    // `(x: 게이숫자) => x > 3` also returns `x 인 게이숫자`, because x never is anything else.
     const bool isCertain = position < to.parameters.size() && isSubtype(to.parameters[position], to.predicate->type);
     if (isCertain && !to.predicate->isExact) return true;
     if (!from.predicate || from.predicate->parameter != position) return false;
@@ -632,7 +632,7 @@ std::string Subtyping::explainInstance(const Type* source, const InstanceType& t
     if (source->kind == TypeKind::Table || source->kind == TypeKind::DynamicTable) {
         return "a table is not an object; create one with `" + name + "(...)`";
     }
-    if (source->kind == TypeKind::Unknown) return "check it first: `value in " + name + "`";
+    if (source->kind == TypeKind::Unknown) return "check it first: `value 인 " + name + "`";
     if (const auto* function = typeAs<FunctionType>(source)) {
         const bool isCreator = isSubtype(function->result, &target);
         return isCreator ? "this function returns one; call it: `" + name + "(...)`" : "";
@@ -647,7 +647,7 @@ std::string Subtyping::explainInstance(const Type* source, const InstanceType& t
                                              " would be possible"
                                        : "";
     }
-    return target.info->extends(*object->info) ? "check it first: `value in " + name + "`" : "";
+    return target.info->extends(*object->info) ? "check it first: `value 인 " + name + "`" : "";
 }
 
 std::string Subtyping::explain(const Type* from, const Type* to) {

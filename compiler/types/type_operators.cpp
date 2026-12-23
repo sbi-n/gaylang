@@ -222,7 +222,7 @@ const Type* TypeOperators::accessTable(const TableType& table, const Type* key, 
     return store_.unionOf(results);
 }
 
-// `{ [K in 키오브 T]: 상자<T[K]> }[k]` is 상자<T[k]>, but only if it is certain that no 보추 has to be added.
+// `{ [K 인 키오브 T]: 상자<T[K]> }[k]` is 상자<T[k]>, but only if it is certain that no 보추 has to be added.
 const Type* TypeOperators::accessMapped(const MappedType& mapped, const Type* key) {
     if (mapped.name) return nullptr;
     Substitution known{{mapped.key, key}};
@@ -446,7 +446,7 @@ const Type* TypeOperators::tuple(const std::vector<TupleElement>& elements) {
     return store_.table(std::move(fields), Indexer{store_.number(), store_.unionOf(rest)});
 }
 
-// ─── { [K in T]: V } ──────────────────────────────────────
+// ─── { [K 인 T]: V } ──────────────────────────────────────
 
 const Type* TypeOperators::mapped(const MappedType& type) {
     if (!type.member) return mapKeys(type, type.source);
@@ -553,7 +553,7 @@ const Type* TypeOperators::mapKeys(const MappedType& type, const Type* source) {
     return store_.table(std::move(fields), indexer, isClosed ? Extent::Closed : Extent::Open);
 }
 
-// ─── T in U ? X : Y ────────────────────────────────────────
+// ─── T 인 U ? X : Y ────────────────────────────────────────
 
 const Type* TypeOperators::conditional(const ConditionalType& type) {
     const Type* subject = store_.expand(type.subject);

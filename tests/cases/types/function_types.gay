@@ -34,6 +34,6 @@
 고르기(찐)("a") // error: expected `게이숫자`, got `"a"`
 
 // The remaining parameters as one P
-유형 비동기<F> = F in (...인퍼 P) => 인퍼 R ? (...P) => { 결과: R } : 절대
+유형 비동기<F> = F 인 (...인퍼 P) => 인퍼 R ? (...P) => { 결과: R } : 절대
 쪼이고 b: 비동기<(a: 게이숫자, b: 게이문자열) => 게이부울> = (a, b) => ({ 결과: len(b) > a })
 b(1, 2) // error: expected `게이문자열`, got `2`

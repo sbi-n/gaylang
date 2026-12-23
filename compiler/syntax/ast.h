@@ -168,7 +168,7 @@ struct ReadonlyTypeExpr : TypeExprNode<TypeExprKind::Readonly> {
     TypeExprPtr type;
 };
 
-// { 리드온리 [K in Keys => Name]?: Value }
+// { 리드온리 [K 인 Keys => Name]?: Value }
 struct MappedTypeExpr : TypeExprNode<TypeExprKind::Mapped> {
     enum class Change { None, Add, Remove };
     TypeParameterNode key; // its bound is what it goes through
@@ -197,7 +197,7 @@ struct TypeOfTypeExpr : TypeExprNode<TypeExprKind::TypeOf> {
     ExprPtr value;
 };
 
-// `parameter in T`, only as the return type of a function
+// `parameter 인 T`, only as the return type of a function
 struct PredicateTypeExpr : TypeExprNode<TypeExprKind::Predicate> {
     std::string name;
     Span nameSpan;

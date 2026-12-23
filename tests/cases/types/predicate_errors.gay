@@ -2,13 +2,13 @@
 유형 네모 = { 종류: "네모", 너비: 게이숫자 }
 유형 도형 = 원 | 네모
 
-게이함수 거꾸로(x: 도형): x in 원 { 반환 x.종류 == "네모" } // error: This does not prove that `x` is `원`
-게이함수 불가능(x: 게이문자열): x in 게이숫자 { 반환 구라 } // error: `x` can never be `게이숫자`
-게이함수 바꾸기(x: 게이숫자 | 보추): x in 게이숫자 { // error: `x` changes in this function
+게이함수 거꾸로(x: 도형): x 인 원 { 반환 x.종류 == "네모" } // error: This does not prove that `x` is `원`
+게이함수 불가능(x: 게이문자열): x 인 게이숫자 { 반환 구라 } // error: `x` can never be `게이숫자`
+게이함수 바꾸기(x: 게이숫자 | 보추): x 인 게이숫자 { // error: `x` changes in this function
     x = 3
     반환 x != 보추
 }
-게이함수 큰수인가(x: 게이숫자 | 게이문자열): x in 게이숫자 {
+게이함수 큰수인가(x: 게이숫자 | 게이문자열): x 인 게이숫자 {
     만약 (type(x) == "게이문자열") { 반환 구라 }
     반환 x > 3
 }
@@ -16,8 +16,8 @@
     만약 (큰수인가(x)) { 반환 "" }
     반환 x // error: expected `게이문자열`, got `게이숫자 | 게이문자열`
 }
-쪼이고 정확: (x: 게이숫자 | 게이문자열) => x in 게이숫자 = (x) => x == 1 || x == "a" // error: This does not prove
-게이함수 아무거나받기(f: (x: 게이숫자 | 보추) => x in 게이숫자) {}
+쪼이고 정확: (x: 게이숫자 | 게이문자열) => x 인 게이숫자 = (x) => x == 1 || x == "a" // error: This does not prove
+게이함수 아무거나받기(f: (x: 게이숫자 | 보추) => x 인 게이숫자) {}
 아무거나받기((x) => x != 보추)
 아무거나받기((x) => x == 보추) // error: This does not prove
 게이함수 평범(x: 게이숫자 | 보추): 게이부울 { 반환 x != 보추 }

@@ -10,7 +10,7 @@ namespace gay {
 
 enum class Relation {
     Assignable, // a value of the first type can be used as the second
-    Matching,   // the first type fits the pattern in `T in pattern ? X : Y`. No value changes its type here, so this only
+    Matching,   // the first type fits the pattern in `T 인 pattern ? X : Y`. No value changes its type here, so this only
                 // compares what the types say: fields can be more precise, and other fields do not matter.
 };
 

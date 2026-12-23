@@ -78,7 +78,7 @@ print(보기만:얼마(), 보기만.메모)
 쪼이고 점1: 점 = { x: 1 } // error: Type mismatch: expected `점`, got `{ x: 게이숫자 }`
 쪼이고 목록: 리드온리 { [모름]: 모름 } = 점({ x: 1 }) // error: Type mismatch: expected `리드온리 { [모름]: 모름 }`, got `점`
 print(len(점({ x: 1 }))) // error: `len` needs a string or a table, got `점`
-팡팡 (키, 값 in 점({ x: 1 })) {} // error: Only tables and strings can be iterated, got `점`
+팡팡 (키, 값 인 점({ x: 1 })) {} // error: Only tables and strings can be iterated, got `점`
 print(게이블.키들(점({ x: 1 }))) // error: Type mismatch: expected `리드온리 { [모름]: 모름 }`, got `점`
 점({ x: 1, z: 3 }) // error: No field `z` on `리드온리 { x: 게이숫자 }`
 점({}) // error: Missing fields: `x`

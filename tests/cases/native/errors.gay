@@ -71,5 +71,5 @@ print(안팎(0), 안팎(1), 안팎(2)) // output: 없음 잡음 밖
 확인(() => 없음.가) // output: Cannot read `가` of 보추, which is not a table
 확인(() => { 없음[0] = 1; 반환 1 }) // output: Cannot write `0` of 보추, which is not a table
 확인(() => { 쪼이고 x: 게이숫자 = 글자; 반환 x }) // output: Type mismatch: expected `게이숫자`, got "글" (`게이문자열`)
-확인(() => { 팡팡 (x in 없음) { print(x) } 반환 1 }) // output: Only tables and strings can be iterated, got 보추
+확인(() => { 팡팡 (x 인 없음) { print(x) } 반환 1 }) // output: Only tables and strings can be iterated, got 보추
 확인(() => len(없음)) // output: `len` needs a string or a table, got 보추

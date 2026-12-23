@@ -231,7 +231,7 @@ const Type* TypeResolver::resolveAccess(const AccessTypeExpr& node) {
     check(span, [this, assumedObject = assume(object), assumedKey = assume(key), span] {
         checkAccess(assumedObject, assumedKey, span);
     });
-    // Reading a list can give 보추, but `{ [K in 키오브 T]: T[K] }` copies what the list holds.
+    // Reading a list can give 보추, but `{ [K 인 키오브 T]: T[K] }` copies what the list holds.
     const auto* parameter = typeAs<ParameterType>(key);
     return store_.access(object, key, parameter && mappedKeys_.contains(parameter->parameter));
 }
@@ -246,7 +246,7 @@ const Type* TypeResolver::resolveMapped(const MappedTypeExpr& node) {
     mapping.optional = modifierOf(node.optional);
     mapping.readonly = modifierOf(node.readonly);
 
-    // `{ [K in 키오브 T]: ... }` keeps the modifiers of T, also if the keys come from a `P: 키오브 T`.
+    // `{ [K 인 키오브 T]: ... }` keeps the modifiers of T, also if the keys come from a `P: 키오브 T`.
     if (const auto* keys = tryAs<KeyOfTypeExpr>(node.key.bound.get())) {
         mapping.source = resolveNode(*keys->object);
         mapping.keys = store_.keyOf(mapping.source);

@@ -1,7 +1,7 @@
 // Builtin functions are values with types of their own.
 게이함수 바꾸기<T, U>(목록: T[], f: (T, 게이숫자) => U): U[] {
     쪼이고 결과: U[] = []
-    팡팡 (i, 값 in 목록) { 결과[i] = f(값, i) }
+    팡팡 (i, 값 인 목록) { 결과[i] = f(값, i) }
     반환 결과
 }
 print(바꾸기(["가", "나다"], len)) // output: [1, 2]

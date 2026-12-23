@@ -357,7 +357,7 @@ void VirtualMachine::setIndex(Value object, Value key, Value value) {
     if (object.isInstance()) return object.instance()->writeChecked(key, value);
     if (!object.isTable()) failAccess("write", object, key);
     if (key.isNull()) throw RuntimeError("`보추` cannot be a key");
-    if (key.isNumber() && std::isnan(key.number())) throw RuntimeError("`NaN` cannot be a key");
+    if (key.isNumber() && std::isnan(key.number())) throw RuntimeError("`난` cannot be a key");
     store(*object.table(), key, value);
 }
 

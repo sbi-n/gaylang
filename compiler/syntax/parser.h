@@ -152,7 +152,7 @@ private:
 
     // Newlines do not end a statement inside parentheses, but they do again inside a block within them.
     int openBrackets_ = 0;
-    // In `[K in (A | B) => N]` the arrow belongs to K. So at this depth of brackets, no function type can begin.
+    // In `[K 인 (A | B) => N]` the arrow belongs to K. So at this depth of brackets, no function type can begin.
     int mappedKeysDepth_ = -1;
 
     class MappedKeysScope {

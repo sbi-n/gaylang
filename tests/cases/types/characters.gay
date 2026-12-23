@@ -4,7 +4,7 @@
 쪼이고 없음 = 글.길이 // error: Strings have no fields
 쪼이고 이상 = 글["0"] // error: expected `게이숫자`
 글[0] = "라" // error: The characters of a string cannot be changed
-팡팡 (i, 글자 in 글) {
+팡팡 (i, 글자 인 글) {
     쪼이고 번호: 게이숫자 = i
     쪼이고 이름: 게이문자열 = 글자
 }

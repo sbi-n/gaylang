@@ -55,6 +55,7 @@ add_executable(gay_lang
         bytecode/constant.cpp
         bytecode/disassembler.cpp
 
+        library/bits.cpp
         library/global_functions.cpp
         library/library.cpp
         library/math.cpp

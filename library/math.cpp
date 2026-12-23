@@ -142,6 +142,7 @@ constexpr BuiltinDefinition Members[] = {
     {.name = "파이", .type = "게이숫자", .constant = std::numbers::pi},
     {.name = "자연상수", .type = "게이숫자", .constant = std::numbers::e},
     {.name = "무한", .type = "게이숫자", .constant = std::numeric_limits<double>::infinity()},
+    {.name = "난", .type = "게이숫자", .constant = std::numeric_limits<double>::quiet_NaN()},
 
     {"내림", OneNumber, ofOne<std::floor>},
     {"올림", OneNumber, ofOne<std::ceil>},
@@ -178,7 +179,7 @@ constexpr BuiltinDefinition Members[] = {
     {"난수고정", "(씨앗: 게이숫자) => 보추", seedRandom},
 
     {"정수인가", Question, isWhole},
-    {"NaN인가", Question, isNaN},
+    {"난인가", Question, isNaN},
     {"유한한가", Question, isFinite},
 };
 

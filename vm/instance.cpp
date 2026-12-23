@@ -65,7 +65,7 @@ const LoadedClass::Member& Instance::publicMemberFor(Value name) const {
 }
 
 void Instance::failUnchecked(const char* action, const std::string& name) const {
-    throw RuntimeError(std::string("An `아무거나` cannot ") + action + " `" + name + "`, because its type would be lost; check `x in " +
+    throw RuntimeError(std::string("An `아무거나` cannot ") + action + " `" + name + "`, because its type would be lost; check `x 인 " +
                        type->descriptor.name + "` first");
 }
 

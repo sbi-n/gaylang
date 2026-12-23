@@ -29,8 +29,8 @@ print(것.x + 1, 것.이름, 것.별명, 것.짝, 것["x"]) // output: 4 점 보
 것.짝 = 점(1)
 것.별명 = 보추
 print(것, 진짜.x, 것:길이(), 것:옮기기(5), 것:같은가(진짜), 것:같은가(점(1))) // output: 색점 { x: 15, 색: "파랑", 이름: "점", 별명: 보추, 목록: {}, 함수: 보추, 짝: 점 { x: 1, 색: "빨강", 이름: "점", 별명: 보추, 목록: {}, 함수: 보추, 짝: 보추 } } 10 -10 15 찐 구라
-print(것.짝:길이(), 것 in 색점, 것 in 점, type(것)) // output: 1 찐 찐 게익체
-만약 (것 in 색점) {
+print(것.짝:길이(), 것 인 색점, 것 인 점, type(것)) // output: 1 찐 찐 게익체
+만약 (것 인 색점) {
     게이블.넣기(것.목록, 3)
     print(것.목록)
 }
@@ -62,11 +62,11 @@ print(다시.x) // output: 15
 해보기(() => 것:숨은())
 // output: `숨은` is `내부`, so only the code inside of `점` can use it
 해보기(() => 것.목록)
-// output: An `아무거나` cannot read `목록`, because its type would be lost; check `x in 색점` first
+// output: An `아무거나` cannot read `목록`, because its type would be lost; check `x 인 색점` first
 해보기(() => { 것.목록 = 표 })
-// output: An `아무거나` cannot change `목록`, because its type would be lost; check `x in 색점` first
+// output: An `아무거나` cannot change `목록`, because its type would be lost; check `x 인 색점` first
 해보기(() => { 것.함수 = 표 })
-// output: An `아무거나` cannot change `함수`, because its type would be lost; check `x in 색점` first
+// output: An `아무거나` cannot change `함수`, because its type would be lost; check `x 인 색점` first
 해보기(() => 것.길이)
 // output: `길이` is a method, so it can only be called: `:길이(...)`
 해보기(() => 것.길이())
@@ -82,7 +82,7 @@ print(다시.x) // output: 15
 해보기(() => 것:옮기기())
 // output: Wrong argument 1 for `점.옮기기`: expected `게이숫자`, got 보추 (`보추`)
 해보기(() => 것:추가([1]))
-// output: An `아무거나` cannot call `추가`, because its type would be lost; check `x in 색점` first
+// output: An `아무거나` cannot call `추가`, because its type would be lost; check `x 인 색점` first
 해보기(() => 것:같은가(3))
 // output: Wrong argument 1 for `점.같은가`: expected `점`, got 3 (`게이숫자`)
 해보기(() => 것:색점(3))
@@ -101,7 +101,7 @@ print(다시.x) // output: 15
 // output: Type mismatch: expected `점`, got 통 { 안: 1, 모르는것: 2 } (`게익체`)
 해보기(() => { 쪼이고 틀림: 점 = 표; 반환 틀림 })
 // output: Type mismatch: expected `점`, got { x: 1 } (`게이블`)
-해보기(() => { 팡팡 (열쇠 in 담은것) { print(열쇠) } })
+해보기(() => { 팡팡 (열쇠 인 담은것) { print(열쇠) } })
 // output: Only tables and strings can be iterated, got 통 { 안: 1, 모르는것: 2 }
 해보기(() => len(담은것))
 // output: `len` needs a string or a table, got 통 { 안: 1, 모르는것: 2 }
@@ -113,4 +113,4 @@ print(다시.x) // output: 15
 담은것.모르는것 = { 나중: 2 }
 print(담은것, 담은것.안.가) // output: 통 { 안: { 가: 1 }, 모르는것: { 나중: 2 } } 1
 해보기(() => 담은것.모르는것)
-// output: An `아무거나` cannot read `모르는것`, because its type would be lost; check `x in 통` first
+// output: An `아무거나` cannot read `모르는것`, because its type would be lost; check `x 인 통` first

@@ -79,7 +79,7 @@
         },
         {
           "name": "keyword.operator.expression.gay",
-          "match": "(?<![\\p{L}\\p{N}_.])(in|키오브|타입오브|인퍼)(?![\\p{L}\\p{N}_])"
+          "match": "(?<![\\p{L}\\p{N}_.])(인|키오브|타입오브|인퍼)(?![\\p{L}\\p{N}_])"
         },
         {
           "name": "constant.language.gay",
@@ -91,7 +91,7 @@
         },
         {
           "name": "support.class.gay",
-          "match": "(?<![\\p{L}\\p{N}_.])(수학|게이블|게이문자열)(?=\\.)"
+          "match": "(?<![\\p{L}\\p{N}_.])(수학|삼십이비트|게이블|게이문자열)(?=\\.)"
         }
       ]
     },

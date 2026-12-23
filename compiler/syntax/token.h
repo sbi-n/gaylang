@@ -41,7 +41,7 @@ enum class TokenKind {
     Import,    // 가져오기
     Export,    // 내보내기
     Readonly,  // 리드온리
-    In,        // in
+    In,        // 인
 
     LeftParen, RightParen,
     LeftBracket, RightBracket,

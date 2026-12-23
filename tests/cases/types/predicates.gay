@@ -2,9 +2,9 @@
 유형 네모 = { 종류: "네모", 너비: 게이숫자 }
 유형 도형 = 원 | 네모
 
-// `x in T` as the return type narrows the argument. The body has to prove it.
-게이함수 원인가(x: 도형): x in 원 { 반환 x.종류 == "원" }
-게이함수 문자인가(x: 모름): x in 게이문자열 { 반환 type(x) == "게이문자열" }
+// `x 인 T` as the return type narrows the argument. The body has to prove it.
+게이함수 원인가(x: 도형): x 인 원 { 반환 x.종류 == "원" }
+게이함수 문자인가(x: 모름): x 인 게이문자열 { 반환 type(x) == "게이문자열" }
 게이함수 넓이(x: 도형): 게이숫자 {
     만약 (원인가(x)) { 반환 x.반지름 }
     반환 x.너비
@@ -17,7 +17,7 @@ print(넓이({ 종류: "네모", 너비: 7 })) // output: 7
 print(길이재기("가나"), 길이재기(3)) // output: 2 0
 
 // 구라 only tells something if every value of the type leads to 찐.
-게이함수 큰수인가(x: 게이숫자 | 게이문자열): x in 게이숫자 {
+게이함수 큰수인가(x: 게이숫자 | 게이문자열): x 인 게이숫자 {
     만약 (type(x) == "게이문자열") { 반환 구라 }
     반환 x > 3
 }
@@ -28,9 +28,9 @@ print(길이재기("가나"), 길이재기(3)) // output: 2 0
 반만(1) // output: 1
 
 // A function that only returns a condition gets its predicate by itself.
-게이함수 거르기<T, U: T = T>(목록: 리드온리 T[], f: (x: T) => x in U): U[] {
+게이함수 거르기<T, U: T = T>(목록: 리드온리 T[], f: (x: T) => x 인 U): U[] {
     쪼이고 결과: U[] = []
-    팡팡 (_, x in 목록) {
+    팡팡 (_, x 인 목록) {
         만약 (f(x)) { 결과[len(결과)] = x }
     }
     반환 결과
@@ -45,7 +45,7 @@ print(수들, 큰수들, 그대로, 글들) // output: [1, 2] [2] [2, 3] ["a"]
 // A field can get another function, so it only tells something if that is written down.
 쪼이고 상자 = {
     안: 3,
-    수인가: (나, x: 게이숫자 | 보추): x in 게이숫자 => x != 보추,
+    수인가: (나, x: 게이숫자 | 보추): x 인 게이숫자 => x != 보추,
     검사: (x: 게이숫자 | 보추) => x != 보추,
 }
 상자.검사 = (x) => 찐

@@ -277,7 +277,7 @@ void TypeChecker::checkPredicateType(const FunctionNode& function, const Signatu
     }
 }
 
-// Unlike in TypeScript, a function that returns `x in T` has to prove it.
+// Unlike in TypeScript, a function that returns `x 인 T` has to prove it.
 void TypeChecker::checkPredicateResult(Expr& value) {
     ConditionFlow condition = checkCondition(value, store_.boolean());
     requireAssignable(value, value.type, store_.boolean());

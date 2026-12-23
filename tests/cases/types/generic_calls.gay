@@ -9,7 +9,7 @@ print(적용({ 이름: "철수" }, 이름)) // output: 철수
 // The accumulator type comes from the first argument that says something about it.
 게이함수 접기<T, U>(l: T[], 처음: U, f: (U, T) => U): U {
     조이고 a = 처음
-    팡팡 (_, v in l) { a = f(a, v) }
+    팡팡 (_, v 인 l) { a = f(a, v) }
     반환 a
 }
 쪼이고 빈: { [게이문자열]: 게이숫자 } = {}

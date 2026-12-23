@@ -17,5 +17,5 @@
     값, = 5 // error: The field `값` needs a type or a value
 }
 쪼이고 아 = 게익체 {} // error: A `게익체` is not a value
-게이함수 카(x: 모름) { 반환 x in 게익체 } // error: `게익체` is not the name of one
+게이함수 카(x: 모름) { 반환 x 인 게익체 } // error: `게익체` is not the name of one
 게익체 {} // error: Expected a name for the `게익체`

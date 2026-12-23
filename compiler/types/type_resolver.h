@@ -22,7 +22,7 @@ public:
         : store_(store), subtyping_(subtyping), report_(report), typeOfValue_(std::move(typeOfValue)) {}
 
     const Type* resolve(const TypeExpr& node);
-    // Sets the result of the function, and its predicate if the return type is `x in T`.
+    // Sets the result of the function, and its predicate if the return type is `x 인 T`.
     void resolveReturnType(const TypeExpr& node, Signature& signature);
     std::vector<const TypeParameter*> resolveTypeParameters(const std::vector<TypeParameterNode>& nodes);
 
@@ -86,7 +86,7 @@ private:
     void resolveAlias(TypeAliasStmt& statement);
     void checkRecursion(const std::vector<TypeAliasStmt*>& statements);
 
-    // In the first branch of `T in U ? X : Y`, T also fits U. Returns the type with that knowledge, only for checks.
+    // In the first branch of `T 인 U ? X : Y`, T also fits U. Returns the type with that knowledge, only for checks.
     const Type* assume(const Type* type);
     struct Assumption {
         const Type* subject;
@@ -103,7 +103,7 @@ private:
     bool isDeclaring_ = false; // some names do not have their type yet, so nothing can be checked
     std::vector<DeferredCheck> deferredChecks_;
     bool hasNewUses_ = false;
-    std::set<const TypeParameter*> mappedKeys_; // the K of every `[K in ...]`
+    std::set<const TypeParameter*> mappedKeys_; // the K of every `[K 인 ...]`
 };
 
 }

@@ -25,5 +25,5 @@ print(len(표), 표[두배]) // output: 1 2
 
 // The pieces of a character never add up to one.
 조이고 문장 = 바탕
-팡팡 (_, 글자 in "🍎é가") { 문장 = 문장 + 글자 + 1 + 찐 }
+팡팡 (_, 글자 인 "🍎é가") { 문장 = 문장 + 글자 + 1 + 찐 }
 print(len(문장), 문장[1500], 문장[1503], 문장[1506]) // output: 1509 🍎 é 가

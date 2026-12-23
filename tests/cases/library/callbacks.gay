@@ -39,7 +39,7 @@ print(목록) // output: [10, 20, 30]
     게이블.바꾸기(목록, (값) => { 게이블.넣기(목록, 값) })
 } 처리 (e) { print(e) } // output: Keys were added to this table or moved while iterating over it
 시도 {
-    팡팡 (_, 값 in 목록) { 게이블.빼기(목록, 0) }
+    팡팡 (_, 값 인 목록) { 게이블.빼기(목록, 0) }
 } 처리 (e) { print(e) } // output: Keys were added to this table or moved while iterating over it
 // 정렬 works on a copy.
 쪼이고 정렬할것 = [3, 1, 2]

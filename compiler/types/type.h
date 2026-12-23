@@ -36,8 +36,8 @@ enum class TypeKind {
     Readonly,     // 리드온리 T
     Intersection, // A & B
     Tuple,        // [A, ...B] while B is not known
-    Mapped,       // { [K in T]: V }
-    Conditional,  // T in U ? X : Y
+    Mapped,       // { [K 인 T]: V }
+    Conditional,  // T 인 U ? X : Y
     TextCase,     // 어퍼케이스<T>
     Length,       // 렝스<T>
 };
@@ -132,7 +132,7 @@ struct TypeParameter {
     const TypeParameter& origin() const { return original ? original->origin() : *this; }
 };
 
-// `x in T` as a return type: if the function returns 찐, its argument has this type.
+// `x 인 T` as a return type: if the function returns 찐, its argument has this type.
 struct TypePredicate {
     size_t parameter;
     std::string name; // of that parameter, only for messages
@@ -190,7 +190,7 @@ struct KeyOfType : TypeNode<TypeKind::KeyOf> {
 struct AccessType : TypeNode<TypeKind::Access> {
     const Type* object = nullptr;
     const Type* key = nullptr;
-    // Reading a list can always give 보추 too. In `{ [K in 키오브 T]: T[K] }`, T[K] only means what the list holds.
+    // Reading a list can always give 보추 too. In `{ [K 인 키오브 T]: T[K] }`, T[K] only means what the list holds.
     bool isHeld = false;
 };
 
@@ -223,7 +223,7 @@ struct Mapping {
     Modifier optional = Modifier::Keep;
     Modifier readonly = Modifier::Keep;
 
-    // For `{ [K in 키오브 T]: ... }` the T, whose modifiers are kept.
+    // For `{ [K 인 키오브 T]: ... }` the T, whose modifiers are kept.
     const Type* source = nullptr;
     // If that is a plain T, a union is mapped member by member. In the parts above, this parameter stands for the member.
     const TypeParameter* member = nullptr;

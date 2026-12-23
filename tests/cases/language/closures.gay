@@ -14,7 +14,7 @@ print(a(), a(), b()) // output: 1 2 1
 팡팡 (조이고 i = 0; i < 3; i += 1) {
     함수들[i] = () => i
 }
-팡팡 (_, f in 함수들) { print(f()) }
+팡팡 (_, f 인 함수들) { print(f()) }
 // output: 0
 // output: 1
 // output: 2

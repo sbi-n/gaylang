@@ -372,7 +372,7 @@ StmtPtr Parser::parseForIn(Token keyword) {
             const Token value = expect(TokenKind::Identifier, "a name for the value");
             statement->value = {value.text, value.span};
         }
-        expect(TokenKind::In, "`in`");
+        expect(TokenKind::In, "`인`");
         statement->subject = parseExpression();
         expect(TokenKind::RightParen, "`)`");
     }

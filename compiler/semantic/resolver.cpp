@@ -499,13 +499,13 @@ void Resolver::resolveInstanceCheck(InstanceCheckExpr& check) {
         return;
     }
     if (symbol && symbol->kind == TypeSymbolKind::Unknown) return;
-    std::string hint = "`x in 고양이` tells whether x is an object of that `게익체`";
+    std::string hint = "`x 인 고양이` tells whether x is an object of that `게익체`";
     if (scope_->findValue(name)) {
         hint = "for a key write `" + name + "[열쇠] != 보추`, for an element `게이블.포함(" + name + ", 값)`";
     } else if (symbol && symbol->kind == TypeSymbolKind::Builtin) {
         hint = "write `type(x) == \"" + name + "\"`";
     } else if (symbol) {
-        hint = "a `유형` does not exist at run time; write a function that returns `x in " + name + "`";
+        hint = "a `유형` does not exist at run time; write a function that returns `x 인 " + name + "`";
     }
     report_.error(check.nameSpan, "`" + name + "` is not a `게익체`", hint);
 }
@@ -839,7 +839,7 @@ void Resolver::resolveInferredType(InferTypeExpr& type) {
     TypeParameterNode& node = type.parameter;
     resolveType(node.bound.get());
     if (patterns_.empty()) {
-        report_.error(type.span, "`인퍼` only works in the pattern of a condition", "write `T in 인퍼 U[] ? U : 절대`");
+        report_.error(type.span, "`인퍼` only works in the pattern of a condition", "write `T 인 인퍼 U[] ? U : 절대`");
         node.symbol = nullptr;
         return;
     }

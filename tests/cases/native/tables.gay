@@ -43,7 +43,7 @@ print(len(아무표), 아무표) // output: 3 { [0]: "영", [1]: 구라, 키: 1 
 팡팡 (조이고 i = 0; i < 3; i += 1) { 아무쓰기(셋, i, i) }
 아무쓰기(셋, 3, 보추)
 print(len(셋), 셋) // output: 3 [0, 1, 2]
-시도 { 아무쓰기(아무표, 0 / 0, 1) } 처리 (e) { print(e) } // output: `NaN` cannot be a key
+시도 { 아무쓰기(아무표, 0 / 0, 1) } 처리 (e) { print(e) } // output: `난` cannot be a key
 시도 { 아무쓰기(아무표, 보추, 1) } 처리 (e) { print(e) } // output: `보추` cannot be a key
 
 // Fields that are deleted and come back
@@ -64,7 +64,7 @@ print(둘째({ x: 1, y: 5 }), 둘째({ y: 5, x: 1 }), 둘째({ x: 2, y: 5 })) //
 // Iterating while the table changes
 게이함수 돌기(표: { [게이숫자]: 게이숫자 }): 게이문자열 {
     조이고 글 = ""
-    팡팡 (k, v in 표) {
+    팡팡 (k, v 인 표) {
         만약 (k == 1) { 표[2] = 보추 }
         만약 (k == 3) { 표[3] = v * 10; 표[0] = 보추 }
         글 += `${k}:${v} `
@@ -75,13 +75,13 @@ print(돌기([5, 6, 7, 8, 9])) // output: 0:5 1:6 3:8 4:9 3
 게이함수 늘리기(표: 게이숫자[], 자리: 게이숫자) {
     조이고 본것 = 0
     시도 {
-        팡팡 (_, v in 표) { 본것 += v; 만약 (본것 > 3) { 표[자리] = 1 } }
+        팡팡 (_, v 인 표) { 본것 += v; 만약 (본것 > 3) { 표[자리] = 1 } }
     } 처리 (e) { print(e) }
     반환 본것
 }
 print(늘리기([1, 2, 3, 4], 0), 늘리기([1, 2, 3, 4], 4))
 // output: Keys were added to this table or moved while iterating over it
 // output: 10 6
-게이함수 합치기(글: 게이문자열): 게이문자열 { 조이고 r = ""; 팡팡 (i, 글자 in 글) { r = 글자 + i + r } 반환 r }
+게이함수 합치기(글: 게이문자열): 게이문자열 { 조이고 r = ""; 팡팡 (i, 글자 인 글) { r = 글자 + i + r } 반환 r }
 print(합치기("가b나")) // output: 나2b1가0
 print(len("가나다"), len({ 가: 1 })) // output: 3 1

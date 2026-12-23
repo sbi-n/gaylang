@@ -13,7 +13,7 @@
 쪼이고 없음: 사람["없음"] = 1 // error: No field `없음` on `사람`
 유형 둘다 = 사람 & 상자<게이숫자> // error: No value can be both `사람` and `상자<게이숫자>`
 유형 섞임 = 사람 & { 이름: 게이문자열 } // error: No value can be both `사람` and `{ 이름: 게이문자열 }`
-쪼이고 표: { [K in 키오브 사람]: 사람[K] } = 사람() // error: Type mismatch: expected `{ 이름: 게이문자열, 리드온리 나이: 1 }`, got `사람`
+쪼이고 표: { [K 인 키오브 사람]: 사람[K] } = 사람() // error: Type mismatch: expected `{ 이름: 게이문자열, 리드온리 나이: 1 }`, got `사람`
 표.나이 = 3 // error: This is `리드온리`, so it cannot be changed
 쪼이고 값: 사람 = 보추 // error: Type mismatch: expected `사람`, got `보추`
 쪼이고 함수: 사람 = 사람 // error: Type mismatch: expected `사람`, got `(리드온리 { 이름: 게이문자열 | 보추, 나이: 1 | 보추 } | 보추) => 사람`

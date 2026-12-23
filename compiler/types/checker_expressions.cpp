@@ -415,7 +415,7 @@ TypeChecker::ConditionFlow TypeChecker::checkInstanceCheck(InstanceCheckExpr& ex
         const auto* negation = tryAs<UnaryExpr>(expression.value.get());
         const bool isNegated = negation && negation->op == UnaryOperator::Not;
         report_.error(expression.span, "This can never be a `" + expression.className + "`, its type is " + quoted(value),
-                      isNegated ? "`!` comes first here; write `!(x in " + expression.className + ")`" : "");
+                      isNegated ? "`!` comes first here; write `!(x 인 " + expression.className + ")`" : "");
         return result;
     }
     refine(result.whenTrue, *expression.value, [&](const Type* type) { return narrowing_.toInstance(type, opened); });

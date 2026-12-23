@@ -213,7 +213,7 @@ std::string TypePrinter::printFunction(const FunctionType& function) {
     if (predicate.parameter < parameters.size()) {
         parameters[predicate.parameter] = predicate.name + ": " + parameters[predicate.parameter];
     }
-    return out + "(" + join(parameters, ", ") + ") => " + predicate.name + " in " + printIn(predicate.type, Strength::Union);
+    return out + "(" + join(parameters, ", ") + ") => " + predicate.name + " 인 " + printIn(predicate.type, Strength::Union);
 }
 
 std::string TypePrinter::printUnion(const UnionType& type) {
@@ -262,7 +262,7 @@ std::string TypePrinter::printMapped(const MappedType& type) {
     const Level level(depth_);
     if (depth_ > MaxDepth) return "{ ... }";
     std::string out = type.readonly == Modifier::Add ? "{ 리드온리 [" : type.readonly == Modifier::Remove ? "{ -리드온리 [" : "{ [";
-    out += type.key->name + " in " + print(type.keys);
+    out += type.key->name + " 인 " + print(type.keys);
     if (type.name) out += " => " + print(type.name);
     out += type.optional == Modifier::Add ? "]?: " : type.optional == Modifier::Remove ? "]-?: " : "]: ";
     return out + print(type.value) + " }";
@@ -278,8 +278,8 @@ bool TypePrinter::isWithoutNull(const ConditionalType& type) {
 std::string TypePrinter::printConditional(const ConditionalType& type) {
     if (isWithoutNull(type)) return "논널러블<" + print(type.subject) + ">";
     const Level level(depth_);
-    if (depth_ > MaxDepth) return "... in ... ? ... : ...";
-    std::string out = printIn(type.subject, Strength::Union) + " in ";
+    if (depth_ > MaxDepth) return "... 인 ... ? ... : ...";
+    std::string out = printIn(type.subject, Strength::Union) + " 인 ";
     const size_t outer = inferred_.size();
     inferred_.insert(inferred_.end(), type.inferred.begin(), type.inferred.end());
     out += printIn(type.pattern, Strength::Union);

@@ -19,7 +19,7 @@ const std::unordered_map<std::string_view, TokenKind> Keywords = {
     {"구라", TokenKind::False},       {"보추", TokenKind::Null},         {"시도", TokenKind::Try},
     {"처리", TokenKind::Catch},       {"결국", TokenKind::Finally},      {"게이함수", TokenKind::Function},
     {"가져오기", TokenKind::Import},  {"내보내기", TokenKind::Export},   {"리드온리", TokenKind::Readonly},
-    {"게익체", TokenKind::Class},     {"in", TokenKind::In},
+    {"게익체", TokenKind::Class},     {"인", TokenKind::In},
 };
 
 struct Punctuation {

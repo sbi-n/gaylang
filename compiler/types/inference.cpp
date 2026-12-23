@@ -360,7 +360,7 @@ void Inference::inferTuple(const TupleType& target, const Type* source, Variance
     }
 }
 
-// Goes backwards through `{ [K in 키오브 T]: 상자<T[K]> }`: finds the T that this mapping turns into the source.
+// Goes backwards through `{ [K 인 키오브 T]: 상자<T[K]> }`: finds the T that this mapping turns into the source.
 void Inference::inferMapped(const MappedType& target, const TableType& source, Variance variance) {
     if (target.name) return;
     const Type* origin = target.source;

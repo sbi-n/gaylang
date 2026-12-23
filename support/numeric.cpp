@@ -13,7 +13,7 @@ double floorModuloSlow(double left, double right) {
 
 void append(std::string& out, double value) {
     if (std::isnan(value)) {
-        out += "NaN";
+        out += "난";
         return;
     }
     if (std::isinf(value)) {

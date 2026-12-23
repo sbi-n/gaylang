@@ -52,7 +52,7 @@
 // The color at a place of the screen. Sides that can be seen never cover each other.
 게이함수 점(면들: 면[], 칸: 게이숫자, 줄: 게이숫자): 게이문자열 | 보추 {
     쪼이고 시선: 벡터 = [(칸 + 0.5) / 크기 * 2 - 1, 1 - (줄 + 0.5) / 크기 * 2, 화면]
-    팡팡 (_, 면 in 면들) {
+    팡팡 (_, 면 인 면들) {
         // From the eye at [0, 0, -거리], the plane of the side is this many times 시선 away.
         쪼이고 배 = (1 + 거리 * 면.앞[2]) / 내적(시선, 면.앞)
         쪼이고 가로 = 배 * 내적(시선, 면.가로) - 거리 * 면.가로[2]

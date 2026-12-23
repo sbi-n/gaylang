@@ -94,7 +94,7 @@ ExprPtr Parser::parseInstanceCheck(ExprPtr value, Span begin) {
              "for a key write `표[열쇠] != 보추`, for an element `게이블.포함(목록, 값)`");
     }
     const Token name = advance();
-    if (check(TokenKind::Less)) fail(peek(), "An object does not know its type arguments", "write `in " + name.text + "`");
+    if (check(TokenKind::Less)) fail(peek(), "An object does not know its type arguments", "write `인 " + name.text + "`");
     auto node = std::make_unique<InstanceCheckExpr>();
     node->value = std::move(value);
     node->className = name.text;

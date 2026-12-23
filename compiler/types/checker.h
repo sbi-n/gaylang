@@ -37,7 +37,7 @@ private:
         const Type* declaredResult = nullptr; // if empty, inferred from results
         const Type* resultPattern = nullptr;  // then this may tell what form they should have
         std::vector<const Type*> results;
-        const TypePredicate* predicate = nullptr; // for `subject in T` as the return type
+        const TypePredicate* predicate = nullptr; // for `subject 인 T` as the return type
         const Symbol* subject = nullptr;
         bool canBeFalse = false; // whether a function with a predicate can return 구라
         std::vector<const TypeParameter*> typeParameters;
@@ -202,7 +202,7 @@ private:
     const Type* combineMethods(const Type* object, const std::string& name);
     const Type* combineFunctions(const std::vector<Signature>& functions);
     bool isMissingSelf(const MemberExpr& callee, const Type* type, const CallExpr& call);
-    static bool isLibrary(const Expr& expression); // 수학, 게이블 or 게이문자열
+    static bool isLibrary(const Expr& expression); // like 수학 or 게이블
     const Type* checkLength(CallExpr& call);
     const Type* checkCallee(const Type* callee, const Call& call);
     const Type* checkDynamicCall(const Call& call);
@@ -307,7 +307,7 @@ private:
     const Expr* passedSelf_ = nullptr;        // the `나` in `동물(나, ...)`, which may be incomplete
     // Methods without a return type, and whether their assumed type was used since it was found
     std::map<const ClassMethod*, bool> openMethods_;
-    // For `x in 상자`, the type arguments are not known. Each such check has a T of its own instead.
+    // For `x 인 상자`, the type arguments are not known. Each such check has a T of its own instead.
     std::map<const InstanceCheckExpr*, const InstanceType*> openedTypes_;
     std::set<const TypeParameter*> openedParameters_;
 

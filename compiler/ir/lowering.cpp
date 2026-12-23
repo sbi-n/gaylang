@@ -13,7 +13,7 @@ LoweredModule Lowering::lower(const Module& module, bool canBeContinued) {
     for (const StmtPtr& statement : module.main.body.statements) {
         if (const auto* declaration = tryAs<ClassStmt>(statement.get())) declarations.push_back(declaration);
     }
-    // Code above a declaration can already contain `x in 고양이`.
+    // Code above a declaration can already contain `x 인 고양이`.
     for (const ClassStmt* declaration : declarations) declaration->typeSymbol->classInfo->index = nextClass_++;
     findReplacements(declarations, canBeContinued);
     echo_ = module.echo;

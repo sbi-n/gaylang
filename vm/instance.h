@@ -40,8 +40,8 @@ struct Instance : Object {
     static constexpr ObjectKind Kind = ObjectKind::Instance;
     const LoadedClass* const type;
 
-    static Instance* create(const LoadedClass& type);
-    static void destroy(Instance* instance);
+    static Instance* create(Pool& pool, const LoadedClass& type);
+    static void destroy(Pool& pool, Instance* instance);
 
     Value* fields() { return reinterpret_cast<Value*>(this + 1); }
     const Value* fields() const { return reinterpret_cast<const Value*>(this + 1); }
@@ -50,6 +50,9 @@ struct Instance : Object {
     // For names that the compiler has checked. The first one also finds methods.
     Value member(Value name) const;
     void setMember(Value name, Value value);
+
+    // What everyone can use, for a program around the VM. It also gets methods as they are.
+    Value readPublic(Value name) const;
 
     // For an `아무거나`. These throw what the compiler would report if it knew the type.
     Value readChecked(Value name) const;

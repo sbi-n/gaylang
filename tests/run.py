@@ -8,7 +8,8 @@
     // runtime error: text    an uncaught runtime error on this line
     // called from: name      the trace of that error goes through this line of the function; all of them, if any
 
-The files under examples only have to compile: some of them wait for a person, and some never end.
+The files under examples only have to compile: some of them wait for a person, and some never end. Those in
+examples/embedding need the program around them, which has its own test.
 
 Usage: run.py <gay_lang binary> [--native] [part of a case name]
 With --native, all functions run as machine code. The results must be the same.
@@ -113,7 +114,7 @@ def main():
     pattern = options[0] if options else ""
     # Files starting with `_` are only imported by other cases.
     cases = [p for p in sorted(CASES.rglob("*.gay")) if not p.name.startswith("_") and pattern in str(p)]
-    examples = [p for p in sorted(EXAMPLES.rglob("*.gay")) if pattern in str(p)]
+    examples = [p for p in sorted(EXAMPLES.rglob("*.gay")) if p.parent.name != "embedding" and pattern in str(p)]
     with tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor() as pool:
         if not pattern:
             cases.append(write_large_case(directory))

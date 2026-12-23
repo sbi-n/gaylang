@@ -43,6 +43,8 @@ public:
 
     // Whether all bits are the same. For anything but numbers, this alone proves equality.
     bool isIdentical(Value other) const { return bits_ == other.bits_; }
+    uint64_t bits() const { return bits_; }
+    static Value fromBits(uint64_t bits) { return std::bit_cast<Value>(bits); }
 
 private:
     static constexpr int TypeBits = 3;
@@ -57,15 +59,6 @@ private:
 
     uint64_t bits_;
 };
-
-// Whether two strings at different addresses have the same text
-bool isEqualText(const String* left, const String* right);
-
-inline bool isEqual(Value left, Value right) {
-    if (left.isNumber() && right.isNumber()) return left.number() == right.number();
-    if (left.isIdentical(right)) return true;
-    return left.isString() && right.isString() && isEqualText(left.string(), right.string());
-}
 
 // The name that type() returns
 const char* typeName(Value value);

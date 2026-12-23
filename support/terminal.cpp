@@ -1,4 +1,4 @@
-#include "cli/terminal.h"
+#include "support/terminal.h"
 
 #include <algorithm>
 #include <chrono>
@@ -14,7 +14,7 @@
 #include <cstdlib>
 #endif
 
-namespace gay::cli {
+namespace gay::terminal {
 
 #ifdef _WIN32
 
@@ -50,7 +50,7 @@ std::optional<std::string> readFromConsole() {
 
 }
 
-void prepareTerminal() {
+void prepare() {
     // Without a buffer, a character could be written in two parts.
     constexpr size_t BufferSize = 1 << 16;
     std::setvbuf(stdout, nullptr, _IOFBF, BufferSize);
@@ -70,7 +70,7 @@ void prepareTerminal() {
 
 #else
 
-void prepareTerminal() {}
+void prepare() {}
 
 #endif
 

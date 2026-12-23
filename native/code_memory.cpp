@@ -2,20 +2,25 @@
 
 #include <cstring>
 
-#if defined(__unix__) || defined(__APPLE__)
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+// The other systems of Apple do not allow programs to make machine code.
+#if TARGET_OS_OSX || defined(__unix__)
+#define GAY_HAS_CODE_MEMORY
 #include <sys/mman.h>
 #endif
-#ifdef __APPLE__
+#if TARGET_OS_OSX
 #include <pthread.h>
 #endif
 
 namespace gay::native {
 
-#if defined(__unix__) || defined(__APPLE__)
+#ifdef GAY_HAS_CODE_MEMORY
 
 namespace {
 
-#ifdef __APPLE__
+#if TARGET_OS_OSX
 
 // macOS ends a program that is signed for distribution if it executes any other memory than this. A thread can either
 // write or execute it.

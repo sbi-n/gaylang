@@ -3,6 +3,7 @@
 #include "bytecode/instruction.h"
 #include "vm/object.h"
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
@@ -31,7 +32,9 @@ struct ExecutionState {
     VirtualMachine* vm = nullptr;
     Frame* top = nullptr;       // the call that is running
     Frame* lastFrame = nullptr; // there is no room for another one after this
-    Value* stackEnd = nullptr;
+    // The registers of a function must end before this. If it is empty, the script has to stop: then every call fails, and
+    // so does CheckStop. Another thread may want that.
+    std::atomic<Value*> stackEnd = nullptr;
     Value* globals = nullptr;
     Value returned; // what the last function returned
 };

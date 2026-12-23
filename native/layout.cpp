@@ -29,25 +29,28 @@ bool isUsual(Vector sample) {
 }
 
 std::optional<Layout> Layout::find() {
-    if (!isUsual(std::vector<Value>()) || !isUsual(std::vector<Value, PoolAllocator<Value>>())) return std::nullopt;
+    if (!isUsual(std::vector<Value>())) return std::nullopt;
 
-    const String string{std::string()};
-    const Closure closure(nullptr);
+    Pool pool;
+    String* const string = String::create(pool, {});
+    Closure* const closure = Closure::create(pool, nullptr, 1);
     const Box box{Value()};
     const ClassDescriptor descriptor;
     const LoadedClass type(descriptor, 0, nullptr, {});
-    Instance* const instance = Instance::create(type);
+    Instance* const instance = Instance::create(pool, type);
     const Layout layout = {
-        .interned = distance(string, string.isInterned),
-        .function = distance(closure, closure.function),
-        .captures = distance(closure, closure.captures),
+        .interned = distance(*string, string->isInterned),
+        .function = distance(*closure, closure->function),
+        .captures = distance(*closure, *closure->captures()),
         .content = distance(box, box.value),
         .type = distance(*instance, instance->type),
         .fields = distance(*instance, *instance->fields()),
         .methods = distance(type, type.methods),
         .table = Table::layout(),
     };
-    Instance::destroy(instance);
+    String::destroy(pool, string);
+    Closure::destroy(pool, closure);
+    Instance::destroy(pool, instance);
     return layout;
 }
 

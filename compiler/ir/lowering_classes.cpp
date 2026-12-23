@@ -1,5 +1,6 @@
 #include "compiler/ir/lowering.h"
 
+#include "compiler/ir/type_guards.h"
 #include "compiler/semantic/symbol.h"
 #include "compiler/types/class_info.h"
 
@@ -252,7 +253,7 @@ ClassDescriptor Lowering::describe(const ClassInfo& info) {
         for (const ClassField& field : owner->fields) {
             const Type* type = store_.memberType(self, *owner, field.type);
             result.fields.push_back({field.name, owner->name, field.isPrivate, field.isReadonly, subtyping_.isDynamicSafe(type),
-                                     subtyping_.isRuntimeCheckable(type) ? std::optional(guardFor(type)) : std::nullopt});
+                                     subtyping_.isRuntimeCheckable(type) ? std::optional(guardFor(store_, type)) : std::nullopt});
         }
         for (const ClassMethod& method : owner->methods) {
             if (!method.hasSelf || method.isConstructor) continue;

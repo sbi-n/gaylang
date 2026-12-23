@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include <optional>
 #include <span>
@@ -22,33 +23,49 @@ enum class ObjectKind : uint8_t { String, Table, Closure, Builtin, Instance, Box
 struct Object {
     const ObjectKind kind;
     bool isMarked = false;
+    uint16_t followingSize = 0; // of the memory after a table that belongs to it
     Object* next = nullptr;
 
     explicit Object(ObjectKind kind) : kind(kind) {}
+};
 
-    static void* operator new(size_t size) { return Pool::allocate(size); }
-    static void operator delete(void* memory, size_t size) { Pool::free(memory, size); }
+// Text that several strings share. It has room at its end, so that adding to a long string does not copy all of it.
+struct SharedText {
+    size_t users;
+    size_t size;
+    size_t capacity;
+
+    char* begin() { return reinterpret_cast<char*>(this + 1); }
 };
 
 struct String : Object {
     static constexpr ObjectKind Kind = ObjectKind::String;
-    // From this size on, joined strings share a buffer.
+    // From this size on, joined strings share their text.
     static constexpr size_t SmallestShared = 1024;
 
-private:
-    // The text is in one of these. A shared buffer has room at its end, so that adding to a long string does not copy
-    // all of it. It only grows within its capacity, so its text never moves.
-    const std::string own_;
-    const std::shared_ptr<std::string> shared_;
-
-public:
-    const std::string_view text;
+    const std::string_view text; // follows the string in memory, if it is not shared
     // A string from the source. Equal strings share one object, so different addresses mean different strings.
     bool isInterned = false;
-    std::optional<size_t> hash; // computed on first use
 
-    explicit String(std::string text) : Object(Kind), own_(std::move(text)), text(own_) {}
-    explicit String(std::shared_ptr<std::string> buffer) : Object(Kind), shared_(std::move(buffer)), text(*shared_) {}
+    // A string with the first text followed by the second one
+    static String* create(Pool& pool, std::string_view first, std::string_view second = {});
+    static void destroy(Pool& pool, String* string);
+
+    uint64_t hash() {
+        if (hash_ == 0) hash_ = computeHash();
+        return hash_;
+    }
+    bool isEqualTo(const String& other) const {
+        if (text.size() != other.text.size() || (isInterned && other.isInterned)) return false;
+        if (shared_ || other.shared_) return text == other.text;
+        for (size_t i = 0; i < text.size(); i += sizeof(uint64_t)) {
+            if (wordAt(i) != other.wordAt(i)) return false;
+        }
+        return true;
+    }
+
+    // Whether a zero byte follows the text in memory, as C code expects it
+    bool endsWithZero() const { return !shared_ && text.size() % sizeof(uint64_t) != 0; }
 
     // The number of characters
     size_t length();
@@ -58,19 +75,38 @@ public:
     size_t characterAt(size_t offset);
 
     // A new string: this one followed by more
-    String* append(std::string_view more) const;
-    size_t byteSize() const;
+    String* append(Pool& pool, std::string_view more) const;
 
 private:
+    static constexpr uint32_t Unknown = UINT32_MAX;
+
+    String(std::string_view text, SharedText* shared) : Object(Kind), text(text), shared_(shared) {}
+    ~String() = default;
+
+    // 8 bytes of a text that is not shared. It has zeros behind its end.
+    uint64_t wordAt(size_t offset) const {
+        uint64_t word;
+        std::memcpy(&word, text.data() + offset, sizeof word);
+        return word;
+    }
+    uint64_t computeHash() const;
     bool isAscii() { return length() == text.size(); }
     const std::vector<uint32_t>& landmarks();
 
-    // Both take a pass over the whole text, so they are computed on first use.
-    std::optional<size_t> length_;
+    // These take a pass over the whole text, so they are computed on first use.
+    uint32_t length_ = Unknown;
+    uint64_t hash_ = 0;
     // Where every 32nd character starts. Only text with characters of several bytes needs this.
     std::unique_ptr<std::vector<uint32_t>> landmarks_;
+    SharedText* const shared_;
 };
 static_assert(alignof(String) >= 8, "Value keeps the type in the lowest 3 bits of an address");
+
+inline bool isEqual(Value left, Value right) {
+    if (left.isNumber() && right.isNumber()) return left.number() == right.number();
+    if (left.isIdentical(right)) return true;
+    return left.isString() && right.isString() && left.string()->isEqualTo(*right.string());
+}
 
 // Copying the registers in blocks of a fixed size is much faster than calling memcpy for the few that most functions use.
 constexpr size_t RegisterBlock = 4;
@@ -93,10 +129,18 @@ struct LoadedFunction {
 
 struct Closure : Object {
     static constexpr ObjectKind Kind = ObjectKind::Closure;
-    const LoadedFunction* function;
-    std::vector<Value, PoolAllocator<Value>> captures;
+    const LoadedFunction* const function;
+    const size_t captureCount;
 
-    explicit Closure(const LoadedFunction* function) : Object(Kind), function(function) {}
+    // The captured values follow it in memory. Whoever creates it must fill them in.
+    static Closure* create(Pool& pool, const LoadedFunction* function, size_t captureCount);
+    static void destroy(Pool& pool, Closure* closure);
+
+    Value* captures() { return reinterpret_cast<Value*>(this + 1); }
+
+private:
+    Closure(const LoadedFunction* function, size_t captureCount)
+        : Object(Kind), function(function), captureCount(captureCount) {}
 };
 
 inline Closure* asClosure(Value value) {
@@ -109,8 +153,10 @@ struct BuiltinFunction : Object {
     static constexpr ObjectKind Kind = ObjectKind::Builtin;
     const std::string name;
     const BuiltinCode code;
+    const void* const data; // for code that several functions share
 
-    BuiltinFunction(std::string name, BuiltinCode code) : Object(Kind), name(std::move(name)), code(code) {}
+    BuiltinFunction(std::string name, BuiltinCode code, const void* data)
+        : Object(Kind), name(std::move(name)), code(code), data(data) {}
 };
 
 inline BuiltinFunction* asBuiltin(Value value) {
@@ -136,8 +182,9 @@ struct TraceEntry {
 struct RuntimeError {
     std::string message;
     std::optional<Value> thrown; // what `error` got. Errors of the language itself only have a message.
-    // Where the error happened, if those frames are already gone. Otherwise empty.
+    // Where the error happened, and then the calls outward. Empty as long as the frames still tell it.
     std::vector<TraceEntry> trace;
+    bool isFinal = false; // no script can handle it, and none of its `결국` runs
 
     explicit RuntimeError(std::string message) : message(std::move(message)) {}
     explicit RuntimeError(Value thrown) : thrown(thrown) {}

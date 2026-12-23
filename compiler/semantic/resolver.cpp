@@ -511,13 +511,13 @@ void Resolver::resolveInstanceCheck(InstanceCheckExpr& check) {
 }
 
 void Resolver::resolveArguments(const Expr* callee, std::vector<ExprPtr>& arguments) {
-    // Builtin functions only read the tables they get, and may change the first one. They keep none of them.
+    // Our own functions keep none of the tables they get.
     const auto* name = tryAs<NameExpr>(callee);
     const auto* member = tryAs<MemberExpr>(callee);
     const Symbol* function = name ? name->symbol : member ? member->symbol : nullptr;
-    const bool isBuiltin = function && function->kind == SymbolKind::Builtin;
+    const bool isOwn = function && function->isOwnFunction();
     for (size_t i = 0; i < arguments.size(); i++) {
-        if (isBuiltin && (function->isHarmless || i == 0)) {
+        if (isOwn && (function->isHarmless || i == 0)) {
             resolveBorrowed(*arguments[i]);
         } else {
             resolveExpression(*arguments[i]);

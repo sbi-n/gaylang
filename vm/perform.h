@@ -16,9 +16,8 @@ namespace gay {
 inline void VirtualMachine::pushFrame(Closure* closure, Value* registers, uint16_t result) {
     const LoadedFunction& function = *closure->function;
     const size_t size = function.initialRegisters.size();
-    if (state_.top == state_.lastFrame || size > static_cast<size_t>(state_.stackEnd - registers)) [[unlikely]] {
-        failDepth();
-    }
+    const Value* const end = state_.stackEnd.load(std::memory_order_relaxed);
+    if (state_.top == state_.lastFrame || registers + size > end) [[unlikely]] failCall();
     const Value* initial = function.initialRegisters.data();
     for (size_t i = 0; i < size; i += RegisterBlock) {
         const Value first = initial[i];
@@ -64,8 +63,8 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
 
         case Opcode::GetGlobal: r[i.a] = globals_[i.d()]; break;
         case Opcode::SetGlobal: globals_[i.d()] = r[i.a]; break;
-        case Opcode::GetCapture: r[i.a] = state_.top->closure->captures[i.d()]; break;
-        case Opcode::GetCaptureOf: r[i.a] = static_cast<Closure*>(r[i.b].object())->captures[i.c]; break;
+        case Opcode::GetCapture: r[i.a] = state_.top->closure->captures()[i.d()]; break;
+        case Opcode::GetCaptureOf: r[i.a] = static_cast<Closure*>(r[i.b].object())->captures()[i.c]; break;
         case Opcode::NewBox:
             r[i.a] = Value(ValueType::Box, heap_.newBox(r[i.b]));
             collectIfNeeded();
@@ -74,9 +73,8 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
         case Opcode::SetBox: static_cast<Box*>(r[i.a].object())->value = r[i.b]; break;
         case Opcode::NewClosure: {
             const uint32_t* list = &here.code->operands[i.d()];
-            Closure* closure = heap_.newClosure(&functions_[list[0]]);
-            closure->captures.reserve(list[1]);
-            for (uint32_t k = 0; k < list[1]; k++) closure->captures.push_back(r[list[2 + k]]);
+            Closure* closure = heap_.newClosure(&functions_[list[0]], list[1]);
+            for (uint32_t k = 0; k < list[1]; k++) closure->captures()[k] = r[list[2 + k]];
             r[i.a] = Value(ValueType::Function, closure);
             collectIfNeeded();
             break;
@@ -116,14 +114,15 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
         case Opcode::Length: r[i.a] = lengthOf(r[i.b]); break;
 
         case Opcode::NewTable:
-            r[i.a] = Value(ValueType::Table, heap_.newTable(i.d()));
+            r[i.a] = Value(ValueType::Table, heap_.newTable(i.b, i.c));
             collectIfNeeded();
             break;
         case Opcode::AppendItems: {
             const uint32_t* list = &here.code->operands[i.d()];
             Table& table = *r[i.a].table();
             for (uint32_t k = 0; k < list[1]; k++) {
-                store(table, Value(static_cast<double>(list[0] + k)), r[list[2 + k]]);
+                const Value value = r[list[2 + k]];
+                if (!table.addElement(list[0] + k, value)) table.set(heap_.pool(), Value(static_cast<double>(list[0] + k)), value);
             }
             collectIfNeeded();
             break;
@@ -142,7 +141,7 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
             break;
         case Opcode::AddField:
             if (r[i.a].table()->addField(constants[i.c], r[i.b])) break;
-            store(*r[i.a].table(), constants[i.c], r[i.b]);
+            r[i.a].table()->set(heap_.pool(), constants[i.c], r[i.b]);
             collectIfNeeded();
             break;
         case Opcode::GetIndex:
@@ -217,6 +216,9 @@ inline bool VirtualMachine::perform(Opcode op, const Instruction& i, Activation&
         }
         case Opcode::RequireValue:
             if (r[i.a].isNull()) throw RuntimeError("`!` used on a value that is `보추`");
+            break;
+        case Opcode::CheckStop:
+            if (isStopping()) [[unlikely]] failCall();
             break;
 
         case Opcode::Call:

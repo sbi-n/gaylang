@@ -5,14 +5,18 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-if (NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
+if (PROJECT_IS_TOP_LEVEL)
+    if (NOT CMAKE_BUILD_TYPE)
+        set(CMAKE_BUILD_TYPE Release)
+    endif ()
+    # The program should run without the runtime of Visual C++.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 endif ()
 
-add_executable(gay_lang
-        main.cpp
-
+# The language itself
+add_library(gay_core OBJECT
         support/numeric.cpp
+        support/terminal.cpp
         support/utf8.cpp
 
         source/diagnostic.cpp
@@ -20,6 +24,7 @@ add_executable(gay_lang
 
         compiler/builtins.cpp
         compiler/compiler.cpp
+        compiler/compiler_host.cpp
         compiler/syntax/lexer.cpp
         compiler/syntax/parser.cpp
         compiler/syntax/parser_attributes.cpp
@@ -49,6 +54,7 @@ add_executable(gay_lang
         compiler/ir/lowering.cpp
         compiler/ir/lowering_classes.cpp
         compiler/ir/optimizer.cpp
+        compiler/ir/type_guards.cpp
         compiler/codegen/emitter.cpp
         compiler/codegen/register_allocator.cpp
 
@@ -84,32 +90,58 @@ add_executable(gay_lang
         native/layout.cpp
         native/native_code.cpp
         native/x64_assembler.cpp
-
-        cli/command_line.cpp
-        cli/repl.cpp
-        cli/report.cpp
-        cli/terminal.cpp
 )
-
-target_include_directories(gay_lang PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(gay_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(gay_core PROPERTIES
+        POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 if (MSVC)
-    target_compile_options(gay_lang PRIVATE /MP /W4 /wd4458 /utf-8) # 4458: a variable with the name of a member
-    target_link_options(gay_lang PRIVATE /STACK:8388608) # as much as other systems give
-    target_sources(gay_lang PRIVATE cli/windows.manifest) # makes arguments and file names UTF-8
+    target_compile_options(gay_core PUBLIC /MP /W4 /wd4458 /utf-8) # 4458: a variable with the name of a member
 else ()
-    target_compile_options(gay_lang PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+    target_compile_options(gay_core PUBLIC -Wall -Wextra -Wno-missing-field-initializers)
 endif ()
-# The program should run without the runtime of Visual C++.
-set_target_properties(gay_lang PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
-
-install(TARGETS gay_lang DESTINATION .)
 
 option(GAY_GC_STRESS "Collect garbage at every opportunity, to find bugs in the collector" OFF)
 if (GAY_GC_STRESS)
-    target_compile_definitions(gay_lang PRIVATE GAY_GC_STRESS)
+    target_compile_definitions(gay_core PUBLIC GAY_GC_STRESS)
 endif ()
 
+# The library for other programs
+add_library(gaylang embedding/gaylang.cpp)
+add_library(gaylang::gaylang ALIAS gaylang)
+target_link_libraries(gaylang PRIVATE gay_core)
+target_include_directories(gaylang PUBLIC include)
+set_target_properties(gaylang PROPERTIES
+        POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+if (BUILD_SHARED_LIBS)
+    target_compile_definitions(gaylang PUBLIC GAY_SHARED)
+endif ()
+
+if (NOT PROJECT_IS_TOP_LEVEL)
+    return()
+endif ()
+
+# The program
+add_executable(gay_lang main.cpp cli/command_line.cpp cli/repl.cpp)
+target_link_libraries(gay_lang PRIVATE gay_core)
+if (MSVC)
+    target_link_options(gay_lang PRIVATE /STACK:8388608) # as much as other systems give
+    target_sources(gay_lang PRIVATE cli/windows.manifest) # makes arguments and file names UTF-8
+endif ()
+install(TARGETS gay_lang DESTINATION .)
+
 enable_testing()
+enable_language(C) # for the example, which also shows that the interface is C
+add_executable(embedding_test tests/embedding.cpp)
+add_executable(embedding_example examples/embedding/main.c)
+foreach (target embedding_test embedding_example)
+    target_link_libraries(${target} PRIVATE gaylang::gaylang)
+    if (MSVC)
+        target_compile_options(${target} PRIVATE /utf-8)
+    endif ()
+endforeach ()
+add_test(NAME embedding COMMAND embedding_test)
+add_test(NAME embedding_example
+        COMMAND embedding_example ${CMAKE_CURRENT_SOURCE_DIR}/examples/embedding/rules.gay)
 find_package(Python3 COMPONENTS Interpreter)
 if (Python3_FOUND)
     add_test(NAME cases

@@ -1,5 +1,6 @@
 #include "compiler/ir/lowering.h"
 
+#include "compiler/ir/type_guards.h"
 #include "compiler/semantic/symbol.h"
 #include "compiler/types/class_info.h"
 
@@ -57,7 +58,7 @@ void Lowering::endFunction() {
 void Lowering::addParameterGuards(const FunctionType& type) {
     Function& function = state().function;
     for (const Type* parameter : type.parameters) {
-        const TypeGuard rule = guardFor(store_.constraintOf(parameter));
+        const TypeGuard rule = guardFor(store_, store_.constraintOf(parameter));
         function.parameterGuards.push_back(rule.typeName.empty() ? std::nullopt : std::optional(function.addGuard(rule)));
     }
 }
@@ -134,30 +135,8 @@ void Lowering::emitCopy(Register dest, Register source, Span span) {
     state().function.blocks[state().currentBlock].instructions.push_back({Op::Copy, dest, {source}, 0, {span}});
 }
 
-// typeName is empty if there is nothing to check.
-TypeGuard Lowering::guardFor(const Type* type) {
-    TypeGuard rule;
-    for (const Type* member : store_.membersOf(type)) {
-        switch (member->kind) {
-            case TypeKind::Null: rule.allowsNull = true; break;
-            case TypeKind::Number: rule.allowsNumber = true; break;
-            case TypeKind::String: rule.allowsString = true; break;
-            case TypeKind::BooleanLiteral: rule.literals.emplace_back(typeAs<BooleanLiteralType>(member)->value); break;
-            case TypeKind::NumberLiteral: rule.literals.emplace_back(typeAs<NumberLiteralType>(member)->value); break;
-            case TypeKind::StringLiteral: rule.literals.emplace_back(typeAs<StringLiteralType>(member)->value); break;
-            case TypeKind::Table:
-            case TypeKind::DynamicTable: rule.allowsTable = true; break;
-            case TypeKind::Function: rule.allowsFunction = true; break;
-            case TypeKind::Instance: rule.classes.push_back(typeAs<InstanceType>(member)->info->index); break;
-            default: return {};
-        }
-    }
-    rule.typeName = store_.toString(type);
-    return rule;
-}
-
 void Lowering::guard(Register value, const Type* type, Span span) {
-    const TypeGuard rule = guardFor(type);
+    const TypeGuard rule = guardFor(store_, type);
     if (rule.typeName.empty()) return;
     emitEffect(Op::Guard, {value}, span, state().function.addGuard(rule));
 }
@@ -663,8 +642,11 @@ void Lowering::lowerCondition(const Expr& expression, BlockId whenTrue, BlockId 
 
 Register Lowering::lowerTable(const TableExpr& expression) {
     constexpr size_t ChunkSize = 64;
-    const auto fields = std::ranges::count(expression.items, TableExpr::ItemKind::Named, &TableExpr::Item::kind);
-    const Register table = emit(Op::NewTable, {}, expression.span, static_cast<uint32_t>(fields));
+    const auto count = [&](TableExpr::ItemKind kind) {
+        return static_cast<size_t>(std::ranges::count(expression.items, kind, &TableExpr::Item::kind));
+    };
+    const uint32_t size = tableSize(count(TableExpr::ItemKind::Named), count(TableExpr::ItemKind::Positional));
+    const Register table = emit(Op::NewTable, {}, expression.span, size);
     std::vector<Register> pending;
     uint32_t nextIndex = 0;
     bool hasComputedKey = false;

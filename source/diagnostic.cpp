@@ -59,4 +59,15 @@ std::string render(const Diagnostic& diagnostic) {
     return out;
 }
 
+std::string render(const Diagnostics& diagnostics) {
+    // Function bodies are checked late, so problems are not found in the order of the source.
+    std::vector<Diagnostic> sorted = diagnostics.all();
+    std::ranges::stable_sort(sorted, [](const Diagnostic& left, const Diagnostic& right) {
+        return left.source == right.source && left.span.begin < right.span.begin;
+    });
+    std::string out;
+    for (const Diagnostic& diagnostic : sorted) out += (out.empty() ? "" : "\n") + render(diagnostic);
+    return out;
+}
+
 }

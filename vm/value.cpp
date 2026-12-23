@@ -4,10 +4,6 @@
 
 namespace gay {
 
-bool isEqualText(const String* left, const String* right) {
-    return !(left->isInterned && right->isInterned) && left->text == right->text;
-}
-
 const char* typeName(Value value) {
     switch (value.type()) {
         case ValueType::Null: return "보추";

@@ -54,6 +54,7 @@ const char* nameOf(Opcode opcode) {
         case Opcode::CallDynamic: return "CallDynamic";
         case Opcode::Guard: return "Guard";
         case Opcode::RequireValue: return "RequireValue";
+        case Opcode::CheckStop: return "CheckStop";
         case Opcode::Jump: return "Jump";
         case Opcode::JumpIfTrue: return "JumpIfTrue";
         case Opcode::JumpIfFalse: return "JumpIfFalse";
@@ -98,6 +99,7 @@ std::string printOperands(const Program& program, const FunctionCode& function, 
     const std::string jump = "→ " + std::to_string(static_cast<int64_t>(pc) + 1 + distance);
 
     switch (opcode) {
+        case Opcode::CheckStop: return "";
         case Opcode::LoadNull:
         case Opcode::RequireValue:
         case Opcode::Return:

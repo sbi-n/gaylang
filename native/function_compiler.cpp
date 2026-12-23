@@ -385,7 +385,7 @@ void FunctionCompiler::emitHandlers() {
 void FunctionCompiler::emitExits() {
     const Gp address = roles_.free[0];
     asm_->bind(tooDeep_);
-    callHelper(helpers_.failDepth);
+    callHelper(helpers_.failCall);
     asm_->bind(failed_);
     asm_->setAddress(address, shared_.failed);
     asm_->jumpTo(address);
@@ -415,14 +415,12 @@ void FunctionCompiler::emit() {
         case Opcode::SetGlobal: copyTo(a, {roles_.globals, current_->d() * ValueSize}); break;
         case Opcode::GetCapture:
             asm_->load(first, {roles_.frame, offsetof(Frame, closure)});
-            asm_->load(first, {first, layout_.captures});
-            copy({first, current_->d() * ValueSize}, a);
+            copy({first, layout_.captures + current_->d() * ValueSize}, a);
             break;
         case Opcode::GetCaptureOf:
             asm_->load(first, at(b));
             asm_->unbox(first, first, ValueType::Function);
-            asm_->load(first, {first, layout_.captures});
-            copy({first, c * ValueSize}, a);
+            copy({first, layout_.captures + c * ValueSize}, a);
             break;
         case Opcode::GetBox:
             asm_->load(first, at(b));
@@ -476,6 +474,10 @@ void FunctionCompiler::emit() {
             asm_->load(first, at(a));
             asm_->jumpIfEqual(first, roles_.null, slow());
             break;
+        case Opcode::CheckStop:
+            asm_->load(first, {roles_.state, offsetof(ExecutionState, stackEnd)});
+            asm_->jumpIfEqual(first, uint16_t{0}, slow());
+            break;
 
         case Opcode::Call:
         case Opcode::CallDynamic: emitCall(); break;
@@ -512,7 +514,7 @@ void FunctionCompiler::emit() {
     }
 
     if (writesA(opcode)) room_[a] = 0;
-    if (opcode == Opcode::NewTable) room_[a] = std::min(static_cast<size_t>(current_->d()), Table::MaxUnhashedEntries);
+    if (opcode == Opcode::NewTable) room_[a] = std::min<size_t>(b, Table::MaxUnhashedEntries);
 }
 
 void FunctionCompiler::emitConstant() {

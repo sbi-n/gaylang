@@ -21,4 +21,9 @@ const Scope& declareSignatureTypes(TypeStore& store, SymbolArena& symbols, const
 // types: the top-level scope of the compiled source
 void declareBuiltinValues(TypeStore& store, SymbolArena& symbols, const Scope& types, Scope& scope);
 
+// Adds a name of the program around the compiler, or replaces the one that was there. If a library is given, the name
+// becomes a member of it.
+const Symbol& declareForeignValue(TypeStore& store, SymbolArena& symbols, const std::string& library, const std::string& name,
+                                  const Type* type, Scope& scope);
+
 }

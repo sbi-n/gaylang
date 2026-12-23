@@ -4,12 +4,17 @@
 
 namespace gay {
 
-std::unique_ptr<Module> Parser::parseModule() {
+std::unique_ptr<Module> Parser::newModule() const {
     auto module = std::make_unique<Module>();
     module->source = &report_.source();
     module->main.name = "<top level>";
     module->main.span = {0, static_cast<uint32_t>(report_.source().text().size())};
     module->main.body.span = module->main.span;
+    return module;
+}
+
+std::unique_ptr<Module> Parser::parseModule() {
+    std::unique_ptr<Module> module = newModule();
     std::vector<StmtPtr>& statements = module->main.body.statements;
     while (check(TokenKind::Hash)) {
         const size_t begin = position_;
@@ -24,6 +29,18 @@ std::unique_ptr<Module> Parser::parseModule() {
     if (mode_ == ParseMode::Repl && !statements.empty()) {
         if (const auto* last = tryAs<ExpressionStmt>(statements.back().get())) module->echo = last->expression.get();
     }
+    return module;
+}
+
+std::unique_ptr<Module> Parser::parseTypeAs(std::string name) {
+    std::unique_ptr<Module> module = newModule();
+    auto statement = std::make_unique<TypeAliasStmt>();
+    statement->name = std::move(name);
+    try {
+        statement->definition = parseType();
+        if (!check(TokenKind::EndOfFile)) fail(peek(), "Expected the end of the type");
+        module->main.body.statements.push_back(finish(std::move(statement), module->main.span));
+    } catch (const SyntaxError&) {} // which is reported
     return module;
 }
 

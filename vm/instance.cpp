@@ -26,16 +26,16 @@ const LoadedClass::Member* LoadedClass::find(std::string_view name) const {
     return found == members_.end() ? nullptr : &found->second;
 }
 
-Instance* Instance::create(const LoadedClass& type) {
-    auto* instance = ::new (Pool::allocate(type.instanceSize)) Instance(type);
+Instance* Instance::create(Pool& pool, const LoadedClass& type) {
+    auto* instance = ::new (pool.allocate(type.instanceSize)) Instance(type);
     std::uninitialized_fill_n(instance->fields(), instance->fieldCount(), Value());
     return instance;
 }
 
-void Instance::destroy(Instance* instance) {
+void Instance::destroy(Pool& pool, Instance* instance) {
     const size_t size = instance->type->instanceSize;
     std::destroy_at(instance);
-    Pool::free(instance, size);
+    pool.free(instance, size);
 }
 
 // ─── Members by name ─────────────────────────────────────
@@ -67,6 +67,11 @@ const LoadedClass::Member& Instance::publicMemberFor(Value name) const {
 void Instance::failUnchecked(const char* action, const std::string& name) const {
     throw RuntimeError(std::string("An `아무거나` cannot ") + action + " `" + name + "`, because its type would be lost; check `x 인 " +
                        type->descriptor.name + "` first");
+}
+
+Value Instance::readPublic(Value name) const {
+    const LoadedClass::Member& member = publicMemberFor(name);
+    return member.field ? fields()[member.number] : type->methods[member.number];
 }
 
 Value Instance::readChecked(Value name) const {

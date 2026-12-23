@@ -15,7 +15,7 @@ namespace {
 constexpr size_t NotFound = std::string_view::npos;
 
 Value newString(VirtualMachine& vm, std::string_view text) {
-    return vm.heap().newString(std::string(text));
+    return vm.heap().newString(text);
 }
 
 // ─── Parts ─────────────────────────────────────────────────

@@ -4,6 +4,7 @@
 #include "bytecode/origin.h"
 #include "source/source_file.h"
 
+#include <algorithm>
 #include <bit>
 #include <cstdint>
 #include <functional>
@@ -39,7 +40,7 @@ enum class Op {
     Concat,        // dest = args converted to strings and joined
     Length,
 
-    NewTable,      // dest = {}. index is the number of named fields that follow
+    NewTable,      // dest = {}. index is what tableSize returns for the fields and elements that follow
     AppendItems,   // args[0][index + i] = args[1 + i]
     GetField,      // dest = args[0].(constants[index])
     SetField,      // args[0].(constants[index]) = args[1]
@@ -65,7 +66,13 @@ enum class Op {
     CallDynamic,   // Call that also checks the arguments against the parameter types
     Guard,         // error if args[0] does not match guards[index]
     RequireValue,  // error if args[0] is 보추
+    CheckStop,     // error if the program around the VM wants an end
 };
+
+constexpr uint32_t tableSize(size_t fields, size_t elements) {
+    constexpr size_t Max = UINT16_MAX;
+    return static_cast<uint32_t>(std::min(fields, Max) | std::min(elements, Max) << 16);
+}
 
 struct Instruction {
     Op op;

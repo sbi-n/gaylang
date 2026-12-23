@@ -1,6 +1,6 @@
 #pragma once
 
-#include "vm/value.h"
+#include "vm/object.h"
 
 #include <string>
 
@@ -12,5 +12,7 @@ void appendDisplay(std::string& out, Value value);
 std::string inspect(Value value);
 // The same, cut off after a few words, for error messages
 std::string summarize(Value value);
+// An error that nobody handled, with the place where it happened and the calls that led there
+std::string render(const RuntimeError& error);
 
 }

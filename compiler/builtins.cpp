@@ -49,7 +49,7 @@ Symbol* declareValue(SymbolArena& symbols, std::string name, const Type* type, S
     symbol->isTopLevel = true;
     symbol->globalSlot = symbols.newGlobalSlot();
     symbol->type = type;
-    scope.values.emplace(symbol->name, symbol);
+    scope.values.insert_or_assign(symbol->name, symbol);
     return symbol;
 }
 
@@ -95,6 +95,32 @@ void declareBuiltinValues(TypeStore& store, SymbolArena& symbols, const Scope& t
         alias.name = library.name; // for messages
         declareValue(symbols, library.name, store.alias(&alias, {}), scope)->members = members;
     }
+}
+
+const Symbol& declareForeignValue(TypeStore& store, SymbolArena& symbols, const std::string& library, const std::string& name,
+                                  const Type* type, Scope& scope) {
+    const auto declareIn = [&](Scope& target) -> const Symbol& {
+        Symbol* symbol = declareValue(symbols, name, type, target);
+        symbol->builtin = Builtin::Foreign;
+        return *symbol;
+    };
+    if (library.empty()) return declareIn(scope);
+
+    const auto known = scope.values.find(library);
+    const bool isNew = known == scope.values.end() || !known->second->members;
+    Symbol* owner = isNew ? declareValue(symbols, library, nullptr, scope) : known->second;
+    if (isNew) owner->members = symbols.newScope(nullptr);
+    const Symbol& member = declareIn(*owner->members);
+
+    // Types never change, so the library gets another one.
+    std::vector<Field> fields;
+    for (const auto& [_, symbol] : owner->members->values) {
+        fields.push_back({store.stringLiteral(symbol->name), symbol->type, true});
+    }
+    TypeAlias* alias = store.newAlias(library); // for messages
+    alias->body = store.table(std::move(fields), std::nullopt);
+    owner->type = store.alias(alias, {});
+    return member;
 }
 
 }

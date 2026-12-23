@@ -1,9 +1,9 @@
 #include "cli/command_line.h"
 
 #include "cli/repl.h"
-#include "cli/report.h"
-#include "cli/terminal.h"
 #include "compiler/compiler.h"
+#include "support/terminal.h"
+#include "vm/inspect.h"
 #include "vm/vm.h"
 
 #include <iostream>
@@ -33,7 +33,8 @@ int fail(std::string_view message) {
 
 std::optional<std::vector<uint32_t>> compile(Compiler& compiler, std::string_view path) {
     auto entryPoints = compiler.compileFile(path);
-    printDiagnostics(compiler.diagnostics());
+    const std::string problems = render(compiler.diagnostics());
+    if (!problems.empty()) std::cerr << problems << '\n';
     return entryPoints;
 }
 
@@ -43,13 +44,13 @@ int run(std::string_view path, bool isNative) {
     const auto entryPoints = compile(compiler, path);
     if (!entryPoints) return CompileFailed;
 
-    VirtualMachine vm(writeLine, readLine, sleepFor);
+    VirtualMachine vm(terminal::writeLine, terminal::readLine, terminal::sleepFor);
     vm.load(compiler.program());
     try {
         for (const uint32_t entryPoint : *entryPoints) vm.run(entryPoint);
-    } catch (const UncaughtError& error) {
+    } catch (const RuntimeError& error) {
         std::cout.flush();
-        printUncaughtError(error);
+        std::cerr << render(error);
         return ProgramFailed;
     }
     return Success;

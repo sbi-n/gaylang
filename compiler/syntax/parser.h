@@ -23,10 +23,14 @@ public:
         : tokens_(std::move(tokens)), report_(report), mode_(mode) {}
 
     std::unique_ptr<Module> parseModule();
+    // Reads nothing but a type. The module declares it under this name.
+    std::unique_ptr<Module> parseTypeAs(std::string name);
 
 private:
     // Thrown on a syntax error. The closest statement list catches it and continues with the next statement.
     struct SyntaxError {};
+
+    std::unique_ptr<Module> newModule() const;
 
     // Statements
     std::vector<StmtPtr> parseStatements(TokenKind end);

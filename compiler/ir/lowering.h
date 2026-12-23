@@ -153,7 +153,6 @@ private:
     std::optional<Constant> constantIn(Register reg);
     void emitCopy(Register dest, Register source, Span span);
     void guard(Register value, const Type* type, Span span);
-    TypeGuard guardFor(const Type* type);
     Register newRegister() { return state().function.registerCount++; }
 
     BlockId newBlock();

@@ -7,20 +7,40 @@
 
 namespace gay {
 
+// An array in the memory of a table, with room at its end. Machine code reads and writes this, too.
+template <typename T>
+struct Buffer {
+    T* first = nullptr;
+    T* last = nullptr;  // behind the last element
+    T* limit = nullptr; // the end of the memory
+
+    size_t size() const { return static_cast<size_t>(last - first); }
+    size_t capacity() const { return static_cast<size_t>(limit - first); }
+    bool isEmpty() const { return first == last; }
+    bool isFull() const { return last == limit; }
+    T& operator[](size_t index) const { return first[index]; }
+    T* begin() const { return first; }
+    T* end() const { return last; }
+};
+
 // The only data structure. Dense indices live in an array, everything else in a hash that remembers insertion order.
 // Users of the table cannot tell where an entry lives. Storing 보추 is the same as deleting.
 class Table : public Object {
 public:
     static constexpr ObjectKind Kind = ObjectKind::Table;
 
-    explicit Table(size_t expectedFields = 0) : Object(Kind) { entries_.reserve(expectedFields); }
+    Table() : Object(Kind) {}
+    // A table with room for some fields, and for the first elements of a list. If they are few, they follow the table in
+    // memory, so that a small table needs only one allocation.
+    static Table* create(Pool& pool, size_t fields, size_t elements);
+    static void destroy(Pool& pool, Table* table);
 
     Value get(Value key) const {
         const Value* place = placeInArray(key);
         return place ? *place : getEntry(key);
     }
-    // A key must not be 보추 or NaN.
-    void set(Value key, Value value);
+    // A key must not be 보추 or NaN. Whatever makes the table grow needs the pool that it comes from.
+    void set(Pool& pool, Value key, Value value);
 
     // Finds a field by name. hint remembers where it was found and is tried first the next time.
     Value getField(Value name, uint32_t& hint) const {
@@ -35,16 +55,25 @@ public:
         return entry && replaceAt(entry->value, value);
     }
     bool replaceField(Value name, Value value, uint32_t& hint) {
-        auto* entry = const_cast<Entry*>(findField(name, hint));
+        Entry* entry = findField(name, hint);
         return entry && replaceAt(entry->value, value);
     }
 
     // Adds a name that is known to be missing. Returns false if the table must grow: call set.
     bool addField(Value name, Value value) {
         if (value.isNull()) return true;
-        if (entries_.size() == entries_.capacity() || !slots_.empty() || entries_.size() >= MaxUnhashedEntries) return false;
-        entries_.push_back({name, value});
+        if (entries_.isFull() || !slots_.isEmpty() || entries_.size() >= MaxUnhashedEntries) return false;
+        *entries_.last++ = {name, value};
         count_++;
+        return true;
+    }
+    // Adds an element of a list, if its index is the next one in the array. Returns false if set must do it.
+    bool addElement(size_t index, Value value) {
+        if (index != array_.size() || value.isNull() || array_.isFull() || !entries_.isEmpty()) return false;
+        *array_.last++ = value;
+        arrayCount_++;
+        count_++;
+        additions_++;
         return true;
     }
 
@@ -57,12 +86,12 @@ public:
     std::vector<Element> elements() const; // in the order of the index
     size_t listEnd() const;                // the index after the last element
     // The elements after this place move up by one, or down by one.
-    void insertAt(size_t index, Value value);
-    void removeAt(size_t index);
+    void insertAt(Pool& pool, size_t index, Value value);
+    void removeAt(Pool& pool, size_t index);
 
     void clear();
     // Only for an empty table
-    void copyFrom(const Table& other);
+    void copyFrom(Pool& pool, const Table& other);
 
     // The number of entries. The keys need not be consecutive.
     size_t length() const { return count_; }
@@ -79,8 +108,6 @@ public:
     }
     Value keyAt(Value cursor) const;
     Value valueAt(Value cursor) const;
-
-    size_t byteSize() const;
 
     // Where machine code finds the parts, in bytes from the start of the table
     struct Layout {
@@ -127,15 +154,18 @@ private:
         Value key;
         Value value;
     };
+    struct Slot {
+        int32_t entry; // its index, or -1
+        uint32_t hash; // a part of it, which tells most other keys apart without looking at them
+    };
 
-    const Value* placeInArray(Value key) const {
+    Value* placeInArray(Value key) const {
         if (!key.isNumber()) return nullptr;
         const double number = key.number();
         if (!(number >= 0 && number < static_cast<double>(array_.size()))) return nullptr;
         const auto index = static_cast<size_t>(number);
         return static_cast<double>(index) == number ? &array_[index] : nullptr;
     }
-    Value* placeInArray(Value key) { return const_cast<Value*>(std::as_const(*this).placeInArray(key)); }
 
     static bool replaceAt(Value& place, Value value) {
         if (place.isNull() || value.isNull()) return false; // the number of entries changes
@@ -143,33 +173,45 @@ private:
         return true;
     }
 
-    const Entry* findField(Value name, uint32_t& hint) const {
+    Entry* findField(Value name, uint32_t& hint) const {
         if (hint < entries_.size() && entries_[hint].key.isIdentical(name)) return &entries_[hint];
-        const Entry* entry = findEntry(name);
-        if (entry) hint = static_cast<uint32_t>(entry - entries_.data());
+        Entry* entry = findEntry(name);
+        if (entry) hint = static_cast<uint32_t>(entry - entries_.first);
         return entry;
     }
 
     // The cursor of the first entry at or after a place
     Value skipToEntry(uint64_t place) const;
     Value getEntry(Value key) const;
-    const Entry* findEntry(Value key) const;
-    Entry* findEntry(Value key) { return const_cast<Entry*>(std::as_const(*this).findEntry(key)); }
+    Entry* findEntry(Value key) const;
     void setInArray(size_t index, Value value);
-    void append(Value value);
-    void moveFollowingToArray();
-    void insertEntry(Value key, Value value);
-    void makeRoom();
-    void moveDenseEntriesToArray();
-    void replaceElements(const std::vector<Element>& elements);
-    void rebuildSlots();
+    void append(Pool& pool, Value value);
+    void moveFollowingToArray(Pool& pool);
+    void insertEntry(Pool& pool, Value key, Value value);
+    void makeRoom(Pool& pool);
+    void moveDenseEntriesToArray(Pool& pool);
+    void replaceElements(Pool& pool, const std::vector<Element>& elements);
+    void rebuildSlots(Pool& pool);
     void addSlot(size_t entry);
 
-    std::vector<Value, PoolAllocator<Value>> array_; // holes are 보추, the last value never is
+    // ─── Memory ───
+
+    template <typename T>
+    void reserve(Pool& pool, Buffer<T>& buffer, size_t capacity);
+    // Makes room for this many items. At least doubles the memory, so that adding items one by one rarely copies them.
+    template <typename T>
+    void grow(Pool& pool, Buffer<T>& buffer, size_t size);
+    template <typename T>
+    void add(Pool& pool, Buffer<T>& buffer, T item);
+    template <typename T>
+    void release(Pool& pool, Buffer<T>& buffer);
+    template <typename T, typename Condition>
+    static void removeIf(Buffer<T>& buffer, Condition condition);
+
+    Buffer<Value> array_; // holes are 보추, the last value never is
     size_t arrayCount_ = 0;
-    std::vector<Entry, PoolAllocator<Entry>> entries_;
-    // Indices into entries_, or -1. The size is a power of two. Small tables have no slots and are searched in order.
-    std::vector<int32_t> slots_;
+    Buffer<Entry> entries_;
+    Buffer<Slot> slots_; // the size is a power of two. Small tables have none and are searched in order.
     size_t count_ = 0;
     uint64_t additions_ = 0; // how many times a key was added
 };

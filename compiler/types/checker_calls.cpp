@@ -32,9 +32,8 @@ const Type* TypeChecker::checkCall(CallExpr& call, const Type* expected) {
     if (const ClassInfo* parent = parentFilledBy(call)) return checkParentConstructor(call, *parent);
     const Type* callee = checkExpression(*call.callee);
     const Symbol* symbol = name ? name->symbol : member ? member->symbol : nullptr;
-    const bool isBuiltin = symbol && symbol->kind == SymbolKind::Builtin;
-    if (isBuiltin && symbol->builtin == Builtin::Len) return checkLength(call);
-    if (member && !isBuiltin && !owner && isMissingSelf(*member, callee, call)) {
+    if (symbol && symbol->builtin == Builtin::Len) return checkLength(call);
+    if (member && !symbol && !owner && isMissingSelf(*member, callee, call)) {
         for (const ExprPtr& argument : call.arguments) {
             if (!needsContext(*argument)) checkExpression(*argument);
         }
@@ -43,7 +42,7 @@ const Type* TypeChecker::checkCall(CallExpr& call, const Type* expected) {
         return store_.error();
     }
     return checkCallee(callee, {call.span, call.callee->span, nullptr, call.arguments, call.typeArguments, expected, call.facts,
-                                isBuiltin ? symbol : nullptr});
+                                symbol && symbol->isOwnFunction() ? symbol : nullptr});
 }
 
 // Whether `.` was used instead of `:`, as in `통장.입금(500)`: an argument is missing, and the table fits the first one.

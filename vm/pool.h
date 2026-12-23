@@ -2,17 +2,22 @@
 
 #include <array>
 #include <cstddef>
+#include <memory>
 #include <new>
-#include <type_traits>
 #include <vector>
 
 namespace gay {
 
-// Memory for small objects, which programs create and drop all the time. This is faster than malloc.
-// A freed block is only reused for blocks of about the same size, and never goes back to the system.
+// The memory of all objects of a virtual machine. Programs create and drop small ones all the time, which is faster here
+// than with malloc. A small block that was freed is only reused for blocks of about the same size.
 class Pool {
 public:
-    static void* allocate(size_t size) {
+    Pool() = default;
+    Pool(const Pool&) = delete;
+    Pool& operator=(const Pool&) = delete;
+
+    void* allocate(size_t size) {
+        used_ += size;
         if (size > LargestBlock) return ::operator new(size);
         FreeBlock*& first = freeBlocks_[classOf(size)];
         if (!first) [[unlikely]] return allocateFromChunk(size);
@@ -22,7 +27,8 @@ public:
     }
 
     // size must be the same as in allocate.
-    static void free(void* memory, size_t size) {
+    void free(void* memory, size_t size) {
+        used_ -= size;
         if (size > LargestBlock) {
             ::operator delete(memory);
             return;
@@ -30,6 +36,9 @@ public:
         FreeBlock*& first = freeBlocks_[classOf(size)];
         first = new (memory) FreeBlock{first};
     }
+
+    // How much is in use
+    size_t used() const { return used_; }
 
 private:
     struct FreeBlock {
@@ -52,31 +61,13 @@ private:
     static constexpr size_t ChunkSize = 64 * 1024;
 
     static size_t classOf(size_t size) { return (size + Alignment - 1) / Alignment; }
-    static void* allocateFromChunk(size_t size);
+    void* allocateFromChunk(size_t size);
 
-    static inline std::array<FreeBlock*, 256 / Alignment + 1> freeBlocks_{};
-    static inline std::byte* chunk_ = nullptr;
-    static inline size_t chunkLeft_ = 0;
-};
-
-// Lets a std::vector take its memory from the pool.
-template <typename T>
-struct PoolAllocator {
-    using value_type = T;
-
-    PoolAllocator() = default;
-    template <typename U>
-    PoolAllocator(const PoolAllocator<U>&) {}
-
-    T* allocate(size_t count) { return static_cast<T*>(Pool::allocate(count * sizeof(T))); }
-    void deallocate(T* memory, size_t count) { Pool::free(memory, count * sizeof(T)); }
-    bool operator==(const PoolAllocator&) const = default;
+    std::array<FreeBlock*, 256 / Alignment + 1> freeBlocks_{};
+    std::vector<std::unique_ptr<std::byte[]>> chunks_;
+    std::byte* chunk_ = nullptr; // the free part of the last one
+    size_t chunkLeft_ = 0;
+    size_t used_ = 0;
 };
 
 }
-
-#if defined(GAY_ADDRESS_SANITIZER) && defined(_LIBCPP_VERSION)
-// Machine code adds elements to vectors without telling the sanitizer, which would then complain about them.
-template <typename T>
-struct std::__asan_annotate_container_with_allocator<gay::PoolAllocator<T>> : std::false_type {};
-#endif

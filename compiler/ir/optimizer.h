@@ -9,6 +9,7 @@ namespace gay::ir {
 void simplify(Function& function);
 
 // The last step, after all calls are inlined: speeds up the loops and combines instructions.
-void prepareForBytecode(Function& function);
+// canBeStopped: whether the program around the VM may want to end a loop
+void prepareForBytecode(Function& function, bool canBeStopped);
 
 }

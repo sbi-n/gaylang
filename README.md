@@ -61,6 +61,19 @@ gay_lang dump --ir 파일.gay     # 최적화가 끝난 IR을 보여 줍니다
 gay_lang                        # 한 줄씩 실행합니다
 ```
 
+## 임베딩
+
+다른 프로그램에 넣어 쓸 수 있습니다. C 헤더 하나로 씁니다. 프로그램의 함수를 스크립트에 주고, 스크립트의 함수를 프로그램에서 호출합니다.
+
+```c
+gay_VM* vm = gay_open();
+gay_define(vm, "게임.이동", "(x: 게이숫자, y: 게이숫자) => 보추", move, &player);
+if (!gay_run(vm, "main.gay")) puts(gay_error(vm));
+gay_close(vm);
+```
+
+쓰는 법은 [문서](https://sbi-n.github.io/gaylang/embedding/)에 있습니다.
+
 ## 예제
 
 `examples/cube.gay`는 터미널에서 돌아가는 정육면체입니다. 창 높이가 23줄은 되어야 합니다. 끝낼 때는 Ctrl+C를 누릅니다.
@@ -71,6 +84,14 @@ gay_lang                        # 한 줄씩 실행합니다
 gay_lang examples/cube.gay
 gay_lang examples/chess/main.gay   # 컴퓨터와 둡니다
 gay_lang examples/chess/opera.gay  # 1858년 모피의 경기를 따라 둡니다
+```
+
+`examples/embedding`은 gay-lang을 넣은 작은 C 프로그램입니다.
+
+```sh
+cmake -S examples/embedding -B build/game
+cmake --build build/game
+build/game/game examples/embedding/rules.gay
 ```
 
 ## 빌드
@@ -104,6 +125,8 @@ bytecode/     바이트코드 형식과 역어셈블러
 vm/           가상 머신, 테이블, 가비지 컬렉터
 native/       기계어 생성
 cli/          명령줄과 REPL
+include/      다른 프로그램에서 쓰는 헤더
+embedding/    그 헤더의 구현
 examples/     예제
 tests/        테스트
 docs/         문서
@@ -141,7 +164,7 @@ python3 tests/run.py build/gay_lang narrowing  # 이름으로 골라 돌립니�
 python3 tests/run.py build/gay_lang --native   # 전부 기계어로 돌립니다
 ```
 
-테스트는 `tests/cases`에 있습니다. 나와야 할 결과는 소스에 주석으로 적습니다.
+테스트는 `tests/cases`에 있습니다. 나와야 할 결과는 소스에 주석으로 적습니다. `ctest --test-dir build`는 임베딩 테스트까지 함께 돌립니다.
 
 `-DGAY_GC_STRESS=ON`으로 빌드하면 틈이 날 때마다 가비지를 치웁니다. 가비지 컬렉터의 버그를 찾을 때 씁니다.
 

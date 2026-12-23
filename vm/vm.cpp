@@ -46,7 +46,10 @@ VirtualMachine::VirtualMachine(Output output, Input input, Sleep sleep)
       stack_(static_cast<Value*>(std::malloc((StackSize + SpareValues) * sizeof(Value)))),
       frames_(static_cast<Frame*>(std::malloc((1 + MaxFrames + SpareFrames) * sizeof(Frame)))), builtinTop_(stack_.get()) {
     if (!stack_ || !frames_) throw std::bad_alloc();
-    state_ = {this, frames_.get(), frames_.get() + MaxFrames, stack_.get() + StackSize, nullptr, {}};
+    state_.vm = this;
+    state_.top = frames_.get();
+    state_.lastFrame = frames_.get() + MaxFrames;
+    allowRunning();
     frames_[0] = {};
     for (const Library& library : libraries()) {
         const std::string prefix = library.name ? std::string(library.name) + "." : "";
@@ -56,10 +59,11 @@ VirtualMachine::VirtualMachine(Output output, Input input, Sleep sleep)
                                     ? Value(ValueType::Function, heap_.newBuiltin(prefix + member.name, member.function))
                                     : Value(member.constant);
             globals_.push_back(value);
-            if (library.name) store(*table, toValue(std::string(member.name)), value);
+            if (library.name) table->set(heap_.pool(), toValue(std::string(member.name)), value);
         }
         if (library.name) globals_.emplace_back(ValueType::Table, table);
     }
+    state_.globals = globals_.data();
 }
 
 VirtualMachine::~VirtualMachine() = default;
@@ -78,12 +82,10 @@ void VirtualMachine::load(const Program& program) {
         for (const auto& [reg, constant] : code.pinnedConstants) loaded.initialRegisters[reg] = loaded.constants[constant];
 
         for (const Instruction& instruction : code.instructions) {
-            if (instruction.opcode != Opcode::SetGlobal) continue;
-            globals_.resize(std::max(globals_.size(), static_cast<size_t>(instruction.d()) + 1));
+            if (instruction.opcode == Opcode::SetGlobal) growGlobals(static_cast<size_t>(instruction.d()) + 1);
         }
         if (code.isNative) native.push_back(&loaded);
     }
-    state_.globals = globals_.data();
     if (!native.empty()) {
         if (!native_) native_ = native::NativeCode::create(nativeHelpers());
         if (native_) native_->compile(native);
@@ -101,6 +103,22 @@ void VirtualMachine::load(const Program& program) {
     }
 }
 
+void VirtualMachine::growGlobals(size_t size) {
+    if (size <= globals_.size()) return;
+    globals_.resize(size);
+    state_.globals = globals_.data();
+}
+
+void VirtualMachine::setGlobal(uint32_t slot, Value value) {
+    growGlobals(size_t{slot} + 1);
+    globals_[slot] = value;
+}
+
+Value VirtualMachine::nameOf(std::string_view name) {
+    const auto known = internedStrings_.find(std::string(name));
+    return known == internedStrings_.end() ? heap_.newString(name) : known->second;
+}
+
 Value VirtualMachine::toValue(const Constant& constant) {
     if (const auto* number = std::get_if<double>(&constant)) return Value(*number);
     if (const auto* boolean = std::get_if<bool>(&constant)) return Value(*boolean);
@@ -114,21 +132,20 @@ Value VirtualMachine::toValue(const Constant& constant) {
     }
     if (const auto* function = std::get_if<FunctionReference>(&constant)) {
         const auto [entry, isNew] = sharedFunctions_.try_emplace(function->index);
-        if (isNew) entry->second = {ValueType::Function, heap_.newClosure(&functions_[function->index])};
+        if (isNew) entry->second = {ValueType::Function, heap_.newClosure(&functions_[function->index], 0)};
         return entry->second;
     }
     return {};
 }
 
+void VirtualMachine::allowRunning() {
+    state_.stackEnd.store(stack_.get() + StackSize, std::memory_order_relaxed);
+}
+
 Value VirtualMachine::run(uint32_t functionIndex) {
     state_.top = frames_.get();
-    pushFrame(heap_.newClosure(&functions_[functionIndex]), stack_.get(), 0);
-    try {
-        return runUntil(frames_.get());
-    } catch (RuntimeError& error) {
-        if (error.thrown) appendDisplay(error.message, *error.thrown);
-        throw UncaughtError{std::move(error.message), std::move(error.trace)};
-    }
+    pushFrame(heap_.newClosure(&functions_[functionIndex], 0), stack_.get(), 0);
+    return runUntil(frames_.get());
 }
 
 Value VirtualMachine::runUntil(Frame* stop) {
@@ -149,18 +166,21 @@ Value VirtualMachine::runUntil(Frame* stop) {
 
 Value* VirtualMachine::stackTop() const {
     const Frame& top = *state_.top;
-    if (&top == frames_.get()) return stack_.get();
+    if (&top == frames_.get()) return builtinTop_;
     return std::max(builtinTop_, top.registers + top.closure->function->code->registerCount);
 }
 
 Value* VirtualMachine::claimStack(size_t count) const {
     Value* const top = stackTop();
-    if (count > static_cast<size_t>(state_.stackEnd - top)) [[unlikely]] failDepth();
+    if (count > static_cast<size_t>(stack_.get() + StackSize - top)) [[unlikely]] failCall();
     return top;
 }
 
-void VirtualMachine::failDepth() {
-    throw RuntimeError("Too many nested calls, check for endless recursion");
+void VirtualMachine::failCall() const {
+    if (!isStopping()) throw RuntimeError("Too many nested calls, check for endless recursion");
+    RuntimeError error("The script was stopped");
+    error.isFinal = true;
+    throw error;
 }
 
 Value VirtualMachine::callBuiltin(Value callee, Value* arguments, size_t count) {
@@ -170,7 +190,7 @@ Value VirtualMachine::callBuiltin(Value callee, Value* arguments, size_t count) 
     return builtin->code(*this, Arguments(*builtin, {arguments, count}));
 }
 
-Value VirtualMachine::call(Value function, std::initializer_list<Value> arguments) {
+Value VirtualMachine::call(Value function, std::span<const Value> arguments, bool isChecked) {
     Value* const values = claimStack(arguments.size());
     std::ranges::copy(arguments, values);
     Closure* closure = asClosure(function);
@@ -183,11 +203,12 @@ Value VirtualMachine::call(Value function, std::initializer_list<Value> argument
     pushFrame(closure, builtinTop_, 0);
     const size_t passed = std::min<size_t>(arguments.size(), closure->function->code->parameterCount);
     std::copy_n(values, passed, state_.top->registers);
+    if (isChecked) checkArguments();
     return runUntil(stop);
 }
 
 Value& VirtualMachine::keep(Value value) {
-    if (builtinTop_ == state_.stackEnd) failDepth();
+    if (builtinTop_ == stack_.get() + StackSize) failCall();
     *builtinTop_ = value;
     return *builtinTop_++;
 }
@@ -216,22 +237,21 @@ const ErrorHandler* VirtualMachine::findHandler(const Frame& frame) {
 }
 
 bool VirtualMachine::unwind(RuntimeError& error, Frame* stop) {
-    Frame* catcher = state_.top;
+    Frame* catcher = error.isFinal ? frames_.get() : state_.top;
     while (catcher != frames_.get() && !findHandler(*catcher)) catcher--;
     const ErrorHandler* handler = catcher == frames_.get() ? nullptr : findHandler(*catcher);
-    const bool needsTrace = !handler || handler->isCleanup;
-    if (needsTrace && error.trace.empty()) error.trace = captureTrace();
-
     // The frames up to stop wait for a builtin function, which gets the error first.
+    const bool isHandledHere = catcher > stop;
+    if ((!isHandledHere || handler->isCleanup) && error.trace.empty()) error.trace = captureTrace();
     state_.top = std::max(catcher, stop);
-    if (catcher <= stop) return false;
+    if (!isHandledHere) return false;
 
     Frame& frame = *catcher;
     Value& received = frame.registers[handler->errorRegister];
     if (handler->isCleanup) {
         received = Value(ValueType::Box, heap_.newPendingError(std::move(error)));
     } else {
-        received = error.thrown ? *error.thrown : heap_.newString(std::move(error.message));
+        received = error.thrown ? *error.thrown : heap_.newString(error.message);
     }
     const LoadedFunction& function = *frame.closure->function;
     frame.next = function.code->instructions.data() + handler->target;
@@ -257,10 +277,11 @@ std::vector<TraceEntry> VirtualMachine::captureTrace() const {
 }
 
 void VirtualMachine::collectGarbage() {
-    heap_.collect([this](const Heap::MarkValue& mark) {
+    heap_.collect([this](const auto& mark) {
         for (const Value value : globals_) mark(value);
         for (const auto& [text, value] : internedStrings_) mark(value);
         for (const auto& [index, function] : sharedFunctions_) mark(function);
+        handles_.visitValues(mark);
         for (const Frame* frame = state_.top; frame != frames_.get(); frame--) mark({ValueType::Function, frame->closure});
         for (const Value* value = stack_.get(); value < stackTop(); value++) mark(*value);
     });
@@ -287,13 +308,22 @@ Value VirtualMachine::add(Value left, Value right) {
 
 Value VirtualMachine::join(const Value* registers, std::span<const uint32_t> list) {
     const Value first = registers[list.front()];
-    const bool isLong = first.isString() && first.string()->text.size() >= String::SmallestShared;
-    if (isLong) list = list.subspan(1);
+    if (!first.isString()) return heap_.newString(textOf(registers, list));
+    const String& start = *first.string();
+    const Value second = registers[list.back()];
+    const bool isPair = list.size() == 2 && second.isString();
+    const std::string_view rest = isPair ? second.string()->text : textOf(registers, list.subspan(1));
+    requireStringSize(start.text.size() + rest.size());
+    return heap_.join(start, rest);
+}
 
-    std::string text;
-    for (const uint32_t part : list) appendDisplay(text, registers[part]);
-    requireStringSize(text.size() + (isLong ? first.string()->text.size() : 0));
-    return isLong ? heap_.join(*first.string(), text) : heap_.newString(std::move(text));
+std::string_view VirtualMachine::textOf(const Value* registers, std::span<const uint32_t> list) {
+    constexpr size_t MaxKept = 1 << 20;
+    if (joined_.capacity() > MaxKept) joined_ = {};
+    joined_.clear();
+    for (const uint32_t part : list) appendDisplay(joined_, registers[part]);
+    requireStringSize(joined_.size());
+    return joined_;
 }
 
 void VirtualMachine::requireStringSize(size_t size) {
@@ -340,7 +370,7 @@ Value VirtualMachine::characterAt(String& string, double index) {
 
 Value VirtualMachine::newCharacter(std::string_view character) {
     const auto first = static_cast<unsigned char>(character.front());
-    if (first >= asciiCharacters_.size()) return heap_.newString(std::string(character));
+    if (first >= asciiCharacters_.size()) return heap_.newString(character);
     Value& shared = asciiCharacters_[first];
     if (shared.isNull()) shared = toValue(std::string(character));
     return shared;
@@ -358,7 +388,7 @@ void VirtualMachine::setIndex(Value object, Value key, Value value) {
     if (!object.isTable()) failAccess("write", object, key);
     if (key.isNull()) throw RuntimeError("`보추` cannot be a key");
     if (key.isNumber() && std::isnan(key.number())) throw RuntimeError("`난` cannot be a key");
-    store(*object.table(), key, value);
+    object.table()->set(heap_.pool(), key, value);
 }
 
 // ─── Execution ─────────────────────────────────────────────

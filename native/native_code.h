@@ -29,8 +29,8 @@ struct Helpers {
     const void* (*callDynamic)(ExecutionState*, const Instruction*);
     // For a function that has just been called: sets all registers but the parameters to their first value.
     void (*prepareRegisters)(ExecutionState*);
-    // For a function without room for its registers or its frame: removes it and fails.
-    void (*failDepth)(ExecutionState*);
+    // For a function without room for its registers or its frame, or if the script has to stop: removes it and fails.
+    void (*failCall)(ExecutionState*);
 };
 
 // How machine code gave the control back

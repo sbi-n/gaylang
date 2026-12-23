@@ -36,7 +36,7 @@ enum class Opcode : uint8_t {
     Concat,      // a = joined string, list d: count, values...
     Length,      // a = len(b)
 
-    NewTable,    // a = {}, d is the number of named fields that follow
+    NewTable,    // a = {}, with room for b fields and c elements of a list
     AppendItems, // append to table a, list d: first index, count, values...
     GetField,    // a = b.constants[c]
     SetField,    // a.constants[c] = b
@@ -62,6 +62,7 @@ enum class Opcode : uint8_t {
     CallDynamic,  // Call that also checks the argument types
     Guard,        // error if a does not match guards[d]
     RequireValue, // error if a is 보추
+    CheckStop,    // error if the program around the VM wants an end. Every loop has one, if that can happen.
 
     Jump, // skip d instructions, counted from the next one
     JumpIfTrue,

@@ -50,6 +50,8 @@ private:
 };
 
 std::string render(const Diagnostic& diagnostic);
+// All of them in the order of the source, with an empty line in between
+std::string render(const Diagnostics& diagnostics);
 
 // "--> file:line:column" and the source line with the problem underlined
 std::string renderSnippet(const SourceFile& source, Span span);

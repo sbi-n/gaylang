@@ -8,6 +8,7 @@
 #include "compiler/syntax/lexer.h"
 #include "compiler/syntax/parser.h"
 #include "compiler/types/checker.h"
+#include "support/paths.h"
 
 #include <algorithm>
 #include <fstream>
@@ -16,22 +17,6 @@
 #include <utility>
 
 namespace gay {
-
-namespace {
-
-constexpr std::string_view SourceExtension = ".gay";
-
-std::optional<std::string> readFile(const std::filesystem::path& path) {
-    std::error_code ignored;
-    if (!std::filesystem::is_regular_file(path, ignored)) return std::nullopt;
-    std::ifstream file(path, std::ios::binary);
-    if (!file) return std::nullopt;
-    std::ostringstream content;
-    content << file.rdbuf();
-    return std::move(content).str();
-}
-
-}
 
 Compiler::Compiler() {
     program_.classes.push_back(std::make_unique<ClassDescriptor>(types_.anyObject()->info->name));
@@ -61,41 +46,68 @@ const SourceFile& Compiler::addSource(std::string name, std::string text) {
 // ─── Files ─────────────────────────────────────────────────
 
 std::optional<std::vector<uint32_t>> Compiler::compileFile(const std::filesystem::path& path) {
+    diagnostics_ = {};
     entryPoints_.clear();
-    if (!compileModule(path)) {
-        if (diagnostics_.all().empty()) {
-            diagnostics_.add({Severity::Error, nullptr, {}, "Cannot open `" + path.string() + "`", ""});
-        }
-        return std::nullopt;
-    }
-    if (diagnostics_.hasErrors()) return std::nullopt;
-    return entryPoints_;
+    newModules_.clear();
+    const Place file = placeOf(path);
+    forget(keyOf(file));
+    if (!compileModule(file)) addProblem("Cannot open `" + textOf(path) + "`");
+    if (!diagnostics_.hasErrors()) return entryPoints_;
+    discardNewModules();
+    return std::nullopt;
 }
 
-const Compiler::CompiledModule* Compiler::compileModule(const std::filesystem::path& path) {
+std::filesystem::path Compiler::withExtension(std::filesystem::path path) {
+    constexpr std::string_view SourceExtension = ".gay";
+    if (path.extension() != SourceExtension) path += SourceExtension;
+    return path;
+}
+
+Compiler::Place Compiler::placeOf(const std::filesystem::path& path) const {
+    const std::filesystem::path normal = withExtension(path).lexically_normal();
+    if (files_.contains(normal)) return {normal, true};
+    return {path, false};
+}
+
+Compiler::Place Compiler::keyOf(const Place& file) {
     std::error_code ignored;
-    const std::filesystem::path key = std::filesystem::weakly_canonical(path, ignored);
+    return {file.isInMemory ? file.path.lexically_normal() : std::filesystem::weakly_canonical(file.path, ignored), file.isInMemory};
+}
+
+std::optional<std::string> Compiler::read(const Place& file) const {
+    if (file.isInMemory) {
+        const auto found = files_.find(file.path.lexically_normal());
+        return found == files_.end() ? std::nullopt : std::optional(found->second);
+    }
+    std::error_code ignored;
+    if (!std::filesystem::is_regular_file(file.path, ignored)) return std::nullopt;
+    std::ifstream stream(file.path, std::ios::binary);
+    if (!stream) return std::nullopt;
+    std::ostringstream content;
+    content << stream.rdbuf();
+    return std::move(content).str();
+}
+
+const Compiler::CompiledModule* Compiler::compileModule(const Place& file) {
+    const Place key = keyOf(file);
     if (const auto known = modules_.find(key); known != modules_.end()) return &known->second;
 
-    std::optional<std::string> text = readFile(path);
+    std::optional<std::string> text = read(file);
     if (!text) return nullptr;
-    const SourceFile& source = addSource(path.lexically_normal().string(), std::move(*text));
+    const SourceFile& source = addSource(textOf(file.path.lexically_normal()), std::move(*text));
 
     CompiledModule& module = modules_[key];
     newModules_.push_back(key);
-    const bool isCompiled = compileSource(module, source, path.parent_path(), builtinScope_, false);
+    const bool isCompiled = compileSource(module, source, {file.path.parent_path(), file.isInMemory}, builtinScope_, false);
     module.state = isCompiled ? CompiledModule::State::Ready : CompiledModule::State::Failed;
     return &module;
 }
 
-const ModuleExports* Compiler::importModule(const ImportStmt& statement, const Reporter& report,
-                                            const std::filesystem::path& directory) {
-    std::filesystem::path path = directory / statement.path;
-    if (path.extension() != SourceExtension) path += SourceExtension;
-
-    const CompiledModule* module = compileModule(path);
+const ModuleExports* Compiler::importModule(const ImportStmt& statement, const Reporter& report, const Place& directory) {
+    const Place file{withExtension(directory.path / pathFrom(statement.path)), directory.isInMemory};
+    const CompiledModule* module = compileModule(file);
     if (!module) {
-        report.error(statement.pathSpan, "Cannot find file: " + path.lexically_normal().string());
+        report.error(statement.pathSpan, "Cannot find file: " + textOf(file.path.lexically_normal()));
         return nullptr;
     }
     if (module->state == CompiledModule::State::Failed) return nullptr; // the problems of that file are already reported
@@ -105,6 +117,14 @@ const ModuleExports* Compiler::importModule(const ImportStmt& statement, const R
         return nullptr;
     }
     return &module->exports;
+}
+
+void Compiler::forget(const Place& key) {
+    if (auto module = modules_.extract(key)) discardedModules_.push_back(std::move(module));
+}
+
+void Compiler::discardNewModules() {
+    for (const Place& key : std::exchange(newModules_, {})) forget(key);
 }
 
 // ─── REPL ────────────────────────────────────────────────────
@@ -117,7 +137,7 @@ std::optional<Compiler::ReplLine> Compiler::compileReplLine(std::string text) {
     const Scope& outer = replScopes_.empty() ? builtinScope_ : *replScopes_.back();
 
     CompiledModule& line = *replLines_.emplace_back(std::make_unique<CompiledModule>());
-    if (!compileSource(line, source, std::filesystem::current_path(), outer, true)) {
+    if (!compileSource(line, source, {std::filesystem::current_path()}, outer, true)) {
         discardNewModules();
         return std::nullopt;
     }
@@ -135,17 +155,10 @@ void Compiler::discardReplLine() {
     discardNewModules();
 }
 
-void Compiler::discardNewModules() {
-    // Code that already ran may refer to them, so they are not deleted.
-    for (const std::filesystem::path& path : std::exchange(newModules_, {})) {
-        discardedModules_.push_back(modules_.extract(path));
-    }
-}
-
 // ─── Pipeline ───────────────────────────────────────────
 
-bool Compiler::compileSource(CompiledModule& module, const SourceFile& source, const std::filesystem::path& directory,
-                             const Scope& outer, bool isRepl) {
+bool Compiler::compileSource(CompiledModule& module, const SourceFile& source, const Place& directory, const Scope& outer,
+                             bool isRepl) {
     const Reporter report(diagnostics_, source);
     const size_t errorsBefore = diagnostics_.errorCount();
     const auto hasFailed = [&] { return diagnostics_.errorCount() > errorsBefore; };
@@ -180,7 +193,7 @@ void Compiler::generate(const Module& module, const SourceFile& source, bool isR
     program_.functions.resize(firstIndex + lowered.functions.size());
     for (ir::Function& function : lowered.functions) {
         inliner_.run(function);
-        ir::prepareForBytecode(function);
+        ir::prepareForBytecode(function, canBeStopped_);
         if (irListener_) irListener_(ir::print(function));
 
         std::unique_ptr<FunctionCode> code = codegen::emit(function);

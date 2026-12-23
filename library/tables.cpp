@@ -29,11 +29,11 @@ Value insert(VirtualMachine& vm, const Arguments& arguments) {
         if (wanted > last || wanted < -last) arguments.fail(2, "a position in a list that ends at " + std::to_string(end));
         index = arguments.place(2, end, end);
     }
-    vm.change(list, [&] { list.insertAt(index, arguments[1]); });
+    list.insertAt(vm.heap().pool(), index, arguments[1]);
     return {};
 }
 
-Value remove(VirtualMachine&, const Arguments& arguments) {
+Value remove(VirtualMachine& vm, const Arguments& arguments) {
     Table& list = arguments.table(0);
     const size_t end = list.listEnd();
     double index = static_cast<double>(end) - 1;
@@ -43,7 +43,7 @@ Value remove(VirtualMachine&, const Arguments& arguments) {
     }
     if (index < 0 || index >= static_cast<double>(end)) return {};
     const Value removed = list.get(Value(index));
-    list.removeAt(static_cast<size_t>(index));
+    list.removeAt(vm.heap().pool(), static_cast<size_t>(index));
     return removed;
 }
 
@@ -121,7 +121,7 @@ Value unique(VirtualMachine& vm, const Arguments& arguments) {
     for (const auto [_, value] : Entries(arguments.list(0))) {
         const bool isNaN = value.isNumber() && std::isnan(value.number()); // cannot be a key, and equals nothing
         if (!isNaN && seen.get(value).isTruthy()) continue;
-        if (!isNaN) seen.set(value, Value(true));
+        if (!isNaN) seen.set(vm.heap().pool(), value, Value(true));
         result.add(value);
     }
     return result.value();
@@ -170,7 +170,7 @@ Value sort(VirtualMachine& vm, const Arguments& arguments) {
     } else {
         mergeSort(values, NaturalOrder("게이블.정렬"));
     }
-    for (size_t i = 0; i < values.size(); i++) result.table().set(toValue(i), values[i]);
+    for (size_t i = 0; i < values.size(); i++) result.table().set(vm.heap().pool(), toValue(i), values[i]);
     return result.value();
 }
 
@@ -314,11 +314,9 @@ Value values(VirtualMachine& vm, const Arguments& arguments) {
 Value pairs(VirtualMachine& vm, const Arguments& arguments) {
     NewTable result(vm);
     for (const auto [key, value] : Entries(arguments.table(0))) {
-        Table* pair = vm.heap().newTable();
-        vm.change(*pair, [&] {
-            pair->set(Value(0.0), key);
-            pair->set(Value(1.0), value);
-        });
+        Table* pair = vm.heap().newTable(0, 2);
+        pair->set(vm.heap().pool(), Value(0.0), key);
+        pair->set(vm.heap().pool(), Value(1.0), value);
         result.add({ValueType::Table, pair});
     }
     return result.value();
@@ -337,7 +335,7 @@ Value fromPairs(VirtualMachine& vm, const Arguments& arguments) {
 
 Value copy(VirtualMachine& vm, const Arguments& arguments) {
     NewTable result(vm);
-    vm.change(result.table(), [&] { result.table().copyFrom(arguments.table(0)); });
+    result.table().copyFrom(vm.heap().pool(), arguments.table(0));
     return result.value();
 }
 
@@ -360,9 +358,7 @@ Value deepCopy(VirtualMachine& vm, const Arguments& arguments) {
         const Table* source = waiting.back();
         waiting.pop_back();
         Table& target = *copies.at(source);
-        vm.change(target, [&] {
-            for (const auto [key, value] : Entries(*source)) target.set(key, copyOf(value));
-        });
+        for (const auto [key, value] : Entries(*source)) target.set(vm.heap().pool(), key, copyOf(value));
     }
     return result;
 }

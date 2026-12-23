@@ -52,8 +52,8 @@ public:
     void set(Value key, Value value) { vm_.setIndex(this->value(), key, value); }
     // Adds to the end of a list. A 보추 leaves its place empty.
     void add(Value value) {
-        const Value index(static_cast<double>(size_++));
-        vm_.change(table_, [&] { table_.set(index, value); });
+        const size_t index = size_++;
+        if (!table_.addElement(index, value)) table_.set(vm_.heap().pool(), Value(static_cast<double>(index)), value);
     }
     void addAll(const Table& list) {
         for (const auto [_, value] : Entries(list)) add(value);

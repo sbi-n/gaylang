@@ -1,5 +1,6 @@
 #include "vm/inspect.h"
 
+#include "source/diagnostic.h"
 #include "support/numeric.h"
 #include "support/utf8.h"
 #include "vm/instance.h"
@@ -121,6 +122,23 @@ std::string summarize(Value value) {
     size_t end = 0;
     for (size_t i = 0; i < MaxCharacters && end < text.size(); i++) end += utf8::decode(text, end).length;
     return end == text.size() ? text : text.substr(0, end) + "...";
+}
+
+std::string render(const RuntimeError& error) {
+    constexpr size_t MaxEntries = 10;
+    std::string out = "error: " + error.message;
+    if (error.thrown) appendDisplay(out, *error.thrown);
+    out += "\n";
+    if (error.trace.empty()) return out;
+
+    out += renderSnippet(*error.trace.front().source, error.trace.front().span);
+    for (size_t i = 1; i < error.trace.size() && i < MaxEntries; i++) {
+        const TraceEntry& entry = error.trace[i];
+        const uint32_t line = entry.source->locate(entry.span.begin).line;
+        out += "  called from " + entry.source->name() + ":" + std::to_string(line) + " (" + entry.functionName + ")\n";
+    }
+    if (error.trace.size() > MaxEntries) out += "  ... " + std::to_string(error.trace.size() - MaxEntries) + " more\n";
+    return out;
 }
 
 }

@@ -14,6 +14,7 @@ class Arguments {
 public:
     Arguments(const BuiltinFunction& callee, std::span<const Value> values) : callee_(callee), values_(values) {}
 
+    const BuiltinFunction& callee() const { return callee_; }
     size_t size() const { return values_.size(); }
     Value operator[](size_t i) const { return i < values_.size() ? values_[i] : Value(); } // a missing argument is 보추
     bool has(size_t i) const { return !(*this)[i].isNull(); }

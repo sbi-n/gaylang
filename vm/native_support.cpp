@@ -55,9 +55,9 @@ struct NativeSupport {
         std::copy(initial.begin() + parameters, initial.end(), state->top->registers + parameters);
     }
 
-    static void failDepth(ExecutionState* state) noexcept {
+    static void failCall(ExecutionState* state) noexcept {
         state->top--;
-        succeeds(*state, state->top->next - 1, [](VirtualMachine&) { VirtualMachine::failDepth(); });
+        succeeds(*state, state->top->next - 1, [](const VirtualMachine& vm) { vm.failCall(); });
     }
 
     template <size_t... Opcodes>
@@ -66,7 +66,7 @@ struct NativeSupport {
                 call<Opcode::Call>,
                 call<Opcode::CallDynamic>,
                 prepareRegisters,
-                failDepth};
+                failCall};
     }
 };
 

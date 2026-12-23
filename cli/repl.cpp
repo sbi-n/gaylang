@@ -1,9 +1,8 @@
 #include "cli/repl.h"
 
-#include "cli/report.h"
-#include "cli/terminal.h"
 #include "compiler/compiler.h"
 #include "compiler/syntax/lexer.h"
+#include "support/terminal.h"
 #include "vm/inspect.h"
 #include "vm/vm.h"
 
@@ -36,9 +35,9 @@ bool isIncomplete(const std::string& text) {
 }
 
 std::optional<std::string> readCode() {
-    std::optional<std::string> code = readLine("> ");
+    std::optional<std::string> code = terminal::readLine("> ");
     while (code && isIncomplete(*code)) {
-        const std::optional<std::string> more = readLine("… ");
+        const std::optional<std::string> more = terminal::readLine("… ");
         if (!more) break;
         *code += "\n" + *more;
     }
@@ -48,13 +47,14 @@ std::optional<std::string> readCode() {
 }
 
 int runRepl() {
-    std::cout << "gay-lang REPL. Press " << EndOfInputKeys << " to exit\n";
+    std::cout << "gay-lang REPL. Press " << terminal::EndOfInputKeys << " to exit\n";
     Compiler compiler;
-    VirtualMachine vm(writeLine, readLine, sleepFor);
+    VirtualMachine vm(terminal::writeLine, terminal::readLine, terminal::sleepFor);
 
     while (const auto code = readCode()) {
         const auto line = compiler.compileReplLine(*code);
-        printDiagnostics(compiler.diagnostics());
+        const std::string problems = render(compiler.diagnostics());
+        if (!problems.empty()) std::cerr << problems << '\n';
         if (!line) continue;
 
         vm.load(compiler.program());
@@ -62,8 +62,8 @@ int runRepl() {
             Value result;
             for (const uint32_t entryPoint : line->entryPoints) result = vm.run(entryPoint);
             if (!line->resultType.empty()) std::cout << inspect(result) << "  : " << line->resultType << '\n';
-        } catch (const UncaughtError& error) {
-            printUncaughtError(error);
+        } catch (const RuntimeError& error) {
+            std::cerr << render(error);
             compiler.discardReplLine();
         }
     }

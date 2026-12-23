@@ -16,7 +16,8 @@ bool writesA(Opcode opcode) {
         case Opcode::SetSlot:
         case Opcode::SetMember:
         case Opcode::Guard:
-        case Opcode::RequireValue: return false;
+        case Opcode::RequireValue:
+        case Opcode::CheckStop: return false;
         default: return opcode < Opcode::Jump;
     }
 }

@@ -570,6 +570,21 @@ void rotateLoops(Function& function) {
     }
 }
 
+// Every round of a loop goes through the target of a jump back.
+void addStopChecks(Function& function) {
+    std::set<BlockId> targets;
+    for (BlockId id = 0; id < function.blocks.size(); id++) {
+        for (const BlockId next : function.successorsOf(id)) {
+            if (next <= id) targets.insert(next);
+        }
+    }
+    for (const BlockId id : targets) {
+        auto& [instructions, terminator, handler, errorRegister] = function.blocks[id];
+        const Origin origin = instructions.empty() ? terminator.origin : instructions.front().origin;
+        instructions.insert(instructions.begin(), {Op::CheckStop, NoRegister, {}, 0, origin});
+    }
+}
+
 }
 
 void simplify(Function& function) {
@@ -587,7 +602,7 @@ void simplify(Function& function) {
     }
 }
 
-void prepareForBytecode(Function& function) {
+void prepareForBytecode(Function& function, bool canBeStopped) {
     if (loadGlobalsOnce(function)) simplify(function);
     pinConstants(function);
 
@@ -596,6 +611,7 @@ void prepareForBytecode(Function& function) {
         while (fuseBranch(block, isShared)) {}
     }
     rotateLoops(function);
+    if (canBeStopped) addStopChecks(function);
 }
 
 }

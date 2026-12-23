@@ -57,6 +57,7 @@ Opcode opcodeFor(ir::Op op) {
         case ir::Op::CallDynamic: return Opcode::CallDynamic;
         case ir::Op::Guard: return Opcode::Guard;
         case ir::Op::RequireValue: return Opcode::RequireValue;
+        case ir::Op::CheckStop: return Opcode::CheckStop;
     }
     std::unreachable();
 }
@@ -195,6 +196,7 @@ private:
             case ir::Op::SetGlobal:
             case ir::Op::Guard: pushWide(opcode, arg(0), index, origin); return;
             case ir::Op::RequireValue: push({opcode, arg(0)}, origin); return;
+            case ir::Op::CheckStop: push({opcode}, origin); return;
             case ir::Op::NewTable:
             case ir::Op::NewObject: pushWide(opcode, a, index, origin); return;
             case ir::Op::Copy:

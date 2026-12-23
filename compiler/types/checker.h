@@ -30,6 +30,8 @@ public:
           typeResolver_(store, subtyping_, report, [this](Expr& value) { return checkExpression(value); }), report_(report) {}
 
     void check(Module& module);
+    // Whether a value of one type can be used as the other. Reports it if not.
+    bool requireAssignable(Span span, const Type* actual, const Type* expected);
 
 private:
     // The state of the function that is being checked
@@ -71,7 +73,7 @@ private:
         std::vector<TypeExprPtr>& typeArguments;
         const Type* expected; // can be a pattern
         CallFacts& facts;
-        const Symbol* builtin = nullptr; // if a C++ function is called by its name
+        const Symbol* builtin = nullptr; // if one of our own functions is called by its name
 
         size_t selfCount() const { return self ? 1 : 0; }
     };
@@ -154,7 +156,6 @@ private:
 
     // Checks whether the value can be used as expected, and reports it if not.
     bool requireAssignable(Expr& expression, const Type* actual, const Type* expected);
-    bool requireAssignable(Span span, const Type* actual, const Type* expected);
     // For a value that is already checked and must fit several types
     void requireAll(Expr& expression, const Type* actual, const std::vector<const Type*>& accepted);
     const Type* commonOf(const std::vector<const Type*>& types);

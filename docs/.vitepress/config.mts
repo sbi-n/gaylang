@@ -20,6 +20,7 @@ export default withSidebar(
         { text: '문법', link: '/language/' },
         { text: '타입', link: '/types/' },
         { text: '라이브러리', link: '/library/' },
+        { text: '임베딩', link: '/embedding/' },
       ],
       search: {
         provider: 'local',

@@ -63,6 +63,7 @@ const char* nameOf(Op op) {
         case Op::CallDynamic: return "call_dynamic";
         case Op::Guard: return "guard";
         case Op::RequireValue: return "require_value";
+        case Op::CheckStop: return "check_stop";
     }
     return "?";
 }

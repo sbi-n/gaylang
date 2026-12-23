@@ -23,7 +23,10 @@ struct Module;
 enum class SymbolKind { Variable, Parameter, Function, Class, Builtin };
 
 // Which builtin functions the compiler treats specially
-enum class Builtin { Ordinary, Len, Type };
+enum class Builtin {
+    Ordinary, Len, Type,
+    Foreign, // from the program around the compiler, so nobody knows what it does with its arguments
+};
 
 struct Scope;
 
@@ -36,8 +39,8 @@ struct Symbol {
 
     // Only for SymbolKind::Builtin
     Builtin builtin = Builtin::Ordinary;
-    const Scope* members = nullptr;  // of a library like 수학
-    bool isHarmless = false;         // a function that neither changes a table nor calls a function
+    Scope* members = nullptr; // of a library like 수학
+    bool isHarmless = false;  // a function that neither changes a table nor calls a function
 
     ClassInfo* classInfo = nullptr; // only for SymbolKind::Class. As a value, it is a function that creates an object.
 
@@ -69,6 +72,9 @@ struct Symbol {
     bool isBeingInferred = false;
     // A constant made from a literal without a type. Copied to another variable, "원" may widen to 게이문자열.
     bool hasFreshType = false;
+
+    // Whether it is one of our own functions. They only read the tables they get, and may change the first one.
+    bool isOwnFunction() const { return kind == SymbolKind::Builtin && builtin != Builtin::Foreign; }
 
     // Whether it always has the same value while a function that can use it runs
     bool isFixed() const { return kind == SymbolKind::Builtin || isConst || (!isReassigned && !isShared); }

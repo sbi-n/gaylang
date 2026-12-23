@@ -9,6 +9,7 @@ TypeGuard guardFor(TypeStore& store, const Type* type) {
             case TypeKind::Null: rule.allowsNull = true; break;
             case TypeKind::Number: rule.allowsNumber = true; break;
             case TypeKind::String: rule.allowsString = true; break;
+            case TypeKind::Buffer: rule.allowsBuffer = true; break;
             case TypeKind::BooleanLiteral: rule.literals.emplace_back(typeAs<BooleanLiteralType>(member)->value); break;
             case TypeKind::NumberLiteral: rule.literals.emplace_back(typeAs<NumberLiteralType>(member)->value); break;
             case TypeKind::StringLiteral: rule.literals.emplace_back(typeAs<StringLiteralType>(member)->value); break;

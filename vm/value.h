@@ -5,12 +5,14 @@
 
 namespace gay {
 
+struct Buffer;
 struct Instance;
 struct Object;
 struct String;
 class Table;
 
-enum class ValueType : uint8_t { Null, Boolean, Number, String, Table, Function, Box, Instance };
+// A value keeps its type in 3 bits, except for a number.
+enum class ValueType : uint8_t { Null, Boolean, String, Table, Function, Box, Instance, Buffer, Number };
 
 // A value in a register or a table. The type is packed into the same 64 bits (NaN boxing).
 //   number      the bits of the double
@@ -29,6 +31,7 @@ public:
     bool isString() const { return isBoxed(ValueType::String); }
     bool isTable() const { return isBoxed(ValueType::Table); }
     bool isInstance() const { return isBoxed(ValueType::Instance); } // an object of a 게익체
+    bool isBuffer() const { return isBoxed(ValueType::Buffer); }
     bool isOnHeap() const { return !isNumber() && (bits_ & TypeMask) >= static_cast<uint64_t>(ValueType::String); }
 
     bool boolean() const { return bits_ == Value(true).bits_; }
@@ -37,6 +40,7 @@ public:
     String* string() const { return reinterpret_cast<String*>(bits_ & AddressMask); }
     Table* table() const { return reinterpret_cast<Table*>(bits_ & AddressMask); }
     Instance* instance() const { return reinterpret_cast<Instance*>(bits_ & AddressMask); }
+    Buffer* buffer() const { return reinterpret_cast<Buffer*>(bits_ & AddressMask); }
 
     // Only 구라 and 보추 are false.
     bool isTruthy() const { return !isNull() && bits_ != Value(false).bits_; }

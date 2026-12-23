@@ -35,6 +35,7 @@ void Heap::trace(Object* object) {
         case ObjectKind::Box: mark(static_cast<Box*>(object)->value); return;
         case ObjectKind::PendingError: mark(static_cast<PendingError*>(object)->error.thrown.value_or(Value())); return;
         case ObjectKind::String:
+        case ObjectKind::Buffer:
         case ObjectKind::Builtin: return;
     }
 }
@@ -59,6 +60,7 @@ void Heap::destroy(Object* object) {
         case ObjectKind::Closure: Closure::destroy(pool_, static_cast<Closure*>(object)); return;
         case ObjectKind::Builtin: destroyAs<BuiltinFunction>(object); return;
         case ObjectKind::Instance: Instance::destroy(pool_, static_cast<Instance*>(object)); return;
+        case ObjectKind::Buffer: Buffer::destroy(pool_, static_cast<Buffer*>(object)); return;
         case ObjectKind::Box: destroyAs<Box>(object); return;
         case ObjectKind::PendingError: destroyAs<PendingError>(object); return;
     }

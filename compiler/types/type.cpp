@@ -302,6 +302,7 @@ TypeStore::TypeStore() : operators_(std::make_unique<TypeOperators>(*this)) {
     null_ = intern(TypeNode<TypeKind::Null>());
     number_ = intern(TypeNode<TypeKind::Number>());
     string_ = intern(TypeNode<TypeKind::String>());
+    buffer_ = intern(TypeNode<TypeKind::Buffer>());
     dynamicTable_ = intern(TypeNode<TypeKind::DynamicTable>());
     // 게이부울 is the union of 찐 and 구라, so that one of them can be filtered out.
     UnionType boolean;
@@ -318,7 +319,7 @@ TypeStore::TypeStore() : operators_(std::make_unique<TypeOperators>(*this)) {
     objectClass_.areMembersKnown = true;
     anyObject_ = instance(&objectClass_, {});
     nonNullMember_ = newParameter("T");
-    named_ = {{"게이숫자", number_}, {"게이문자열", string_}, {"게이부울", boolean_},
+    named_ = {{"게이숫자", number_}, {"게이문자열", string_}, {"게이부울", boolean_}, {"게이버퍼", buffer_},
               {"모름", unknown_},     {"아무거나", dynamic_},  {"절대", never_}};
 }
 
@@ -436,7 +437,8 @@ namespace {
 // Whether 아무거나 already includes the type
 bool isPlain(const Type* type) {
     return isUnit(type) || type->kind == TypeKind::Number || type->kind == TypeKind::String ||
-           type->kind == TypeKind::Template || type->kind == TypeKind::DynamicTable || type->kind == TypeKind::Instance;
+           type->kind == TypeKind::Template || type->kind == TypeKind::Buffer ||
+           type->kind == TypeKind::DynamicTable || type->kind == TypeKind::Instance;
 }
 
 }

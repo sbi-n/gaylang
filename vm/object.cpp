@@ -115,4 +115,14 @@ void Closure::destroy(Pool& pool, Closure* closure) {
     pool.free(closure, sizeof(Closure) + closure->captureCount * sizeof(Value));
 }
 
+Buffer* Buffer::create(Pool& pool, size_t size) {
+    auto* buffer = ::new (pool.allocate(sizeof(Buffer) + size)) Buffer(size);
+    std::memset(buffer->begin(), 0, size);
+    return buffer;
+}
+
+void Buffer::destroy(Pool& pool, Buffer* buffer) {
+    pool.free(buffer, sizeof(Buffer) + buffer->size);
+}
+
 }

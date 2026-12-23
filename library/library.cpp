@@ -7,6 +7,7 @@ namespace gay {
 extern const std::span<const BuiltinDefinition> GlobalFunctions;
 extern const std::span<const BuiltinDefinition> MathLibrary;
 extern const std::span<const BuiltinDefinition> BitLibrary;
+extern const std::span<const BuiltinDefinition> BufferLibrary;
 extern const std::span<const BuiltinDefinition> TableLibrary;
 extern const std::span<const BuiltinDefinition> StringLibrary;
 
@@ -16,10 +17,11 @@ extern const char* const SignatureHelpers = R"(
 )";
 
 std::span<const Library> libraries() {
-    static const std::array<Library, 5> all = {{
+    static const std::array<Library, 6> all = {{
         {nullptr, GlobalFunctions},
         {"수학", MathLibrary},
         {"삼십이비트", BitLibrary},
+        {"버퍼", BufferLibrary},
         {"게이블", TableLibrary},
         {"게이문자열", StringLibrary},
     }};

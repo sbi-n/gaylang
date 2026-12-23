@@ -108,6 +108,7 @@ std::string TypePrinter::printBare(const Type* type) {
         case TypeKind::Null: return "보추";
         case TypeKind::Number: return "게이숫자";
         case TypeKind::String: return "게이문자열";
+        case TypeKind::Buffer: return "게이버퍼";
         case TypeKind::DynamicTable: return "{ [아무거나]: 아무거나 }";
         case TypeKind::BooleanLiteral: return typeAs<BooleanLiteralType>(type)->value ? "찐" : "구라";
         case TypeKind::NumberLiteral: return numeric::format(typeAs<NumberLiteralType>(type)->value);

@@ -8,6 +8,8 @@
 #include "vm/table.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <span>
 #include <vector>
 
 namespace gay {
@@ -26,6 +28,7 @@ public:
             case ValueType::Function: return inspectFunction(value.object());
             case ValueType::Box: return "<box>";
             case ValueType::Instance: return inspectInstance(*value.instance());
+            case ValueType::Buffer: return inspectBuffer(*value.buffer());
         }
         return "?";
     }
@@ -55,6 +58,19 @@ private:
                                       ? static_cast<const BuiltinFunction*>(object)->name
                                       : static_cast<const Closure*>(object)->function->code->name;
         return "<게이함수 " + name + ">";
+    }
+
+    // The first bytes, in hexadecimal
+    static std::string inspectBuffer(const Buffer& buffer) {
+        constexpr size_t MaxBytes = 32;
+        constexpr std::string_view Digits = "0123456789abcdef";
+        std::string out = "<게이버퍼";
+        for (const std::byte byte : std::span(buffer.begin(), std::min(buffer.size, MaxBytes))) {
+            const auto number = std::to_integer<size_t>(byte);
+            out += {' ', Digits[number / 16], Digits[number % 16]};
+        }
+        if (buffer.size > MaxBytes) out += " ... " + std::to_string(buffer.size - MaxBytes) + " more";
+        return out + ">";
     }
 
     // What contains itself would never end, so it is cut off.

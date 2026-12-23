@@ -8,7 +8,7 @@
 namespace gay {
 
 const std::vector<std::string> RuntimeTypeNames = {
-    "보추", "게이숫자", "게이부울", "게이문자열", "게이블", "게이함수", "게익체",
+    "보추", "게이숫자", "게이부울", "게이문자열", "게이버퍼", "게이블", "게이함수", "게익체",
 };
 
 std::optional<Reference> referenceOf(const Expr& expression) {
@@ -180,6 +180,7 @@ const Type* Narrowing::toTypeName(const Type* type, const std::string& name, boo
                         : name == "게이숫자"   ? store_.number()
                         : name == "게이부울"   ? store_.boolean()
                         : name == "게이문자열" ? store_.string()
+                        : name == "게이버퍼"   ? store_.buffer()
                         : name == "게이블"     ? store_.dynamicTable()
                         : name == "게이함수"   ? store_.anyFunction()
                         : name == "게익체"     ? store_.anyObject()

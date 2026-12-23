@@ -20,7 +20,7 @@ enum class TypeKind {
     Never,   // 절대: no value
     Unknown, // 모름: every value
     Dynamic, // 아무거나: checked at run time
-    Null, Number, String,
+    Null, Number, String, Buffer,
     BooleanLiteral, NumberLiteral, StringLiteral,
     Template,     // `${게이숫자}px`: every string of this form
     DynamicTable, // { [아무거나]: 아무거나 }
@@ -277,6 +277,7 @@ public:
     const Type* boolean() const { return boolean_; }
     const Type* number() const { return number_; }
     const Type* string() const { return string_; }
+    const Type* buffer() const { return buffer_; }
     const Type* dynamicTable() const { return dynamicTable_; }
     const Type* anyTable() const { return anyTable_; }       // {}
     const Type* unknownTable() const { return unknownTable_; } // 리드온리 { [모름]: 모름 }, a table of which nothing is known
@@ -426,7 +427,7 @@ private:
     std::map<CopyKey, std::vector<const TypeParameter*>> copies_;
     std::unordered_map<const Type*, const TypeParameter*> openMembers_;
 
-    const Type *error_, *never_, *unknown_, *dynamic_, *null_, *boolean_, *number_, *string_;
+    const Type *error_, *never_, *unknown_, *dynamic_, *null_, *boolean_, *number_, *string_, *buffer_;
     const Type *dynamicTable_, *anyTable_, *unknownTable_, *anyFunction_;
     ClassInfo objectClass_; // what every 게익체 extends in the end
     const InstanceType* anyObject_;

@@ -39,8 +39,8 @@ extern "C" {
 typedef struct gay_VM gay_VM;
 
 // A value of a script. Copy it as you like, but do not change the bits.
-// A string, a table, a function or an object that you get from the VM stays alive until your function returns that the
-// script has called. Outside of such a function it stays until gay_close. gay_openScope and gay_keep can change that.
+// Whatever is not a number, a boolean or 보추 stays alive until your function returns that the script has called. Outside
+// of such a function it stays until gay_close. gay_openScope and gay_keep can change that.
 typedef struct gay_Value {
     uint64_t bits;
 } gay_Value;
@@ -50,6 +50,7 @@ typedef enum gay_Type {
     GAY_BOOLEAN,
     GAY_NUMBER,
     GAY_STRING,
+    GAY_BUFFER,
     GAY_TABLE,
     GAY_FUNCTION,
     GAY_OBJECT // of a 게익체
@@ -123,6 +124,8 @@ GAY_API gay_Value gay_number(double value);
 GAY_API gay_Value gay_string(gay_VM* vm, const char* text);
 GAY_API gay_Value gay_stringOfLength(gay_VM* vm, const char* text, size_t length);
 GAY_API gay_Value gay_table(gay_VM* vm);
+// A 게이버퍼 with a copy of the bytes, or with zeros if bytes is NULL
+GAY_API gay_Value gay_buffer(gay_VM* vm, const void* bytes, size_t length);
 
 // Like a condition in a script: only 구라 and 보추 are false.
 GAY_API bool gay_toBoolean(gay_Value value);
@@ -131,6 +134,9 @@ GAY_API double gay_toNumber(gay_Value value);
 // Any value as `print` shows it, with a zero byte at the end. length can be NULL. The text lives as long as a value that
 // you get now.
 GAY_API const char* gay_toString(gay_VM* vm, gay_Value value, size_t* length);
+// The bytes of a 게이버퍼 themselves: you and the script see what the other one writes. They stay in the same place as long
+// as the value is alive. NULL if it is something else. length can be NULL.
+GAY_API void* gay_toBytes(gay_Value value, size_t* length);
 
 // ─── Tables and objects ────────────────────────────────────
 
@@ -142,7 +148,7 @@ GAY_API gay_Value gay_getField(gay_VM* vm, gay_Value table, const char* name);
 GAY_API bool gay_set(gay_VM* vm, gay_Value table, gay_Value key, gay_Value value);
 GAY_API bool gay_setField(gay_VM* vm, gay_Value table, const char* name, gay_Value value);
 
-// Like `len`: the number of values in a table, or of characters in a string
+// Like `len`: the number of values in a table, of characters in a string, or of bytes in a 게이버퍼
 GAY_API size_t gay_length(gay_Value value);
 
 // Goes through a table. No key may be added meanwhile.

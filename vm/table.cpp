@@ -70,37 +70,37 @@ void Table::destroy(Pool& pool, Table* table) {
 }
 
 template <typename T>
-void Table::release(Pool& pool, Buffer<T>& buffer) {
+void Table::release(Pool& pool, Storage<T>& storage) {
     const auto* const following = reinterpret_cast<const std::byte*>(this + 1);
-    const auto* const memory = reinterpret_cast<const std::byte*>(buffer.first);
+    const auto* const memory = reinterpret_cast<const std::byte*>(storage.first);
     const bool isFollowing = memory >= following && memory < following + followingSize;
-    if (!isFollowing && buffer.capacity() > 0) pool.free(buffer.first, buffer.capacity() * sizeof(T));
+    if (!isFollowing && storage.capacity() > 0) pool.free(storage.first, storage.capacity() * sizeof(T));
 }
 
 template <typename T>
-void Table::reserve(Pool& pool, Buffer<T>& buffer, size_t capacity) {
-    if (capacity <= buffer.capacity()) return;
+void Table::reserve(Pool& pool, Storage<T>& storage, size_t capacity) {
+    if (capacity <= storage.capacity()) return;
     T* const memory = static_cast<T*>(pool.allocate(capacity * sizeof(T)));
-    T* const last = std::uninitialized_copy(buffer.first, buffer.last, memory);
-    release(pool, buffer);
-    buffer = {memory, last, memory + capacity};
+    T* const last = std::uninitialized_copy(storage.first, storage.last, memory);
+    release(pool, storage);
+    storage = {memory, last, memory + capacity};
 }
 
 template <typename T>
-void Table::grow(Pool& pool, Buffer<T>& buffer, size_t size) {
+void Table::grow(Pool& pool, Storage<T>& storage, size_t size) {
     constexpr size_t SmallestCapacity = 64 / sizeof(T);
-    if (size > buffer.capacity()) reserve(pool, buffer, std::max({size, buffer.capacity() * 2, SmallestCapacity}));
+    if (size > storage.capacity()) reserve(pool, storage, std::max({size, storage.capacity() * 2, SmallestCapacity}));
 }
 
 template <typename T>
-void Table::add(Pool& pool, Buffer<T>& buffer, T item) {
-    if (buffer.isFull()) [[unlikely]] grow(pool, buffer, buffer.size() + 1);
-    *buffer.last++ = item;
+void Table::add(Pool& pool, Storage<T>& storage, T item) {
+    if (storage.isFull()) [[unlikely]] grow(pool, storage, storage.size() + 1);
+    *storage.last++ = item;
 }
 
 template <typename T, typename Condition>
-void Table::removeIf(Buffer<T>& buffer, Condition condition) {
-    buffer.last = std::remove_if(buffer.first, buffer.last, condition);
+void Table::removeIf(Storage<T>& storage, Condition condition) {
+    storage.last = std::remove_if(storage.first, storage.last, condition);
 }
 
 // ─── Reading ───────────────────────────────────────────────

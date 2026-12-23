@@ -15,13 +15,6 @@ namespace {
 constexpr int BitCount = 32;
 constexpr uint32_t AllBits = ~uint32_t{0};
 
-// The lowest 32 bits of a number without its fraction. -1 has all of them.
-uint32_t toBits(double number) {
-    constexpr double Limit = 9223372036854775808.0; // 2^63
-    if (!(std::fabs(number) < Limit)) return 0;     // also for NaN
-    return static_cast<uint32_t>(static_cast<int64_t>(number));
-}
-
 uint32_t bits(const Arguments& arguments, size_t i) {
     return toBits(arguments.number(i));
 }

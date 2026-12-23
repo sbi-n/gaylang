@@ -20,5 +20,5 @@
 게이함수 비밀(x: 모름) {
     쪼이고 y: 게이숫자 = x // error: got `모름`
     print(x.칸) // error: This type has no fields
-    print(len(x)) // error: `len` needs a string or a table
+    print(len(x)) // error: `len` needs a string, a table or a buffer
 }

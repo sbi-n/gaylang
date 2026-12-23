@@ -343,7 +343,8 @@ bool VirtualMachine::isTextLessOrEqual(Value left, Value right) {
 Value VirtualMachine::lengthOf(Value value) {
     if (value.isTable()) return Value(static_cast<double>(value.table()->length()));
     if (value.isString()) return Value(static_cast<double>(value.string()->length()));
-    throw RuntimeError("`len` needs a string or a table, got " + summarize(value));
+    if (value.isBuffer()) return Value(static_cast<double>(value.buffer()->size));
+    throw RuntimeError("`len` needs a string, a table or a buffer, got " + summarize(value));
 }
 
 void VirtualMachine::failAccess(const char* action, Value object, Value key) {

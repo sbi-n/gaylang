@@ -14,6 +14,7 @@ const char* typeName(Value value) {
         case ValueType::Function: return "게이함수";
         case ValueType::Box: return "box";
         case ValueType::Instance: return "게익체";
+        case ValueType::Buffer: return "게이버퍼";
     }
     return "?";
 }

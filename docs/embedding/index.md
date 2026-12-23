@@ -101,7 +101,10 @@ if (!gay_call(vm, update, arguments, 1, NULL)) puts(gay_error(vm));
 | `게이숫자` | `gay_number(1.5)` | `gay_toNumber(value)` |
 | `게이부울` | `gay_boolean(true)` | `gay_toBoolean(value)` |
 | `게이문자열` | `gay_string(vm, "철수")` | `gay_toString(vm, value, NULL)` |
+| `게이버퍼` | `gay_buffer(vm, bytes, length)` | `gay_toBytes(value, &length)` |
 | `게이블` | `gay_table(vm)` | `gay_getField(vm, value, "이름")` |
+
+`gay_toBytes`는 버퍼의 주소를 반환합니다. 그 메모리를 스크립트와 함께 쓰므로 데이터가 커도 복사하지 않고 주고받을 수 있습니다.
 
 테이블에 넣을 때는 `gay_setField`를 씁니다. 키가 이름이 아니면 `gay_get`과 `gay_set`을 씁니다. 길이는 `gay_length`로 재고, 하나씩 볼 때는 `gay_next`를 씁니다.
 

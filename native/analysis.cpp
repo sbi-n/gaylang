@@ -131,6 +131,7 @@ Kinds Analysis::acceptedKinds(const TypeGuard& guard) {
     if (guard.allowsString) kinds |= only(ValueType::String);
     if (guard.allowsTable) kinds |= only(ValueType::Table);
     if (guard.allowsFunction) kinds |= only(ValueType::Function);
+    if (guard.allowsBuffer) kinds |= only(ValueType::Buffer);
     return kinds;
 }
 

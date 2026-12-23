@@ -1,0 +1,41 @@
+쪼이고 자료 = 버퍼.만들기(16)
+쪼이고 짧은 = 버퍼.문자열에서("abc")
+
+// Outside of the buffer
+시도 { 버퍼.u32읽기(자료, 13) } 처리 (e) { print(e) } // output: `버퍼.u32읽기` needs 4 bytes at 13, but the buffer has only 16
+시도 { 버퍼.u8읽기(자료, 16) } 처리 (e) { print(e) } // output: `버퍼.u8읽기` needs 1 byte at 16, but the buffer has only 16
+시도 { 버퍼.f64쓰기(짧은, 0, 1) } 처리 (e) { print(e) } // output: `버퍼.f64쓰기` needs 8 bytes at 0, but the buffer has only 3
+시도 { 버퍼.문자열읽기(자료, 17, 0) } 처리 (e) { print(e) } // output: `버퍼.문자열읽기` needs 0 bytes at 17, but the buffer has only 16
+시도 { 버퍼.문자열쓰기(자료, 14, "가") } 처리 (e) { print(e) } // output: `버퍼.문자열쓰기` needs 3 bytes at 14, but the buffer has only 16
+시도 { 버퍼.복사(자료, 14, 짧은) } 처리 (e) { print(e) } // output: `버퍼.복사` needs 3 bytes at 14, but the target has only 16
+시도 { 버퍼.복사(자료, 0, 짧은, 1, 3) } 처리 (e) { print(e) } // output: `버퍼.복사` needs 3 bytes at 1, but the source has only 3
+시도 { 버퍼.복사(자료, 0, 짧은, 4) } 처리 (e) { print(e) } // output: `버퍼.복사` needs 0 bytes at 4, but the source has only 3
+시도 { 버퍼.채우기(자료, 8, 1, 9) } 처리 (e) { print(e) } // output: `버퍼.채우기` needs 9 bytes at 8, but the buffer has only 16
+시도 { 버퍼.비트읽기(자료, 97, 32) } 처리 (e) { print(e) } // output: `버퍼.비트읽기` needs 32 bits at 97, but the buffer has only 128
+시도 { 버퍼.u8읽기(자료, 2 ** 53) } 처리 (e) { print(e) } // output: `버퍼.u8읽기` needs 1 byte at 9007199254740992, but the buffer has only 16
+print(자료) // output: <게이버퍼 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00>
+
+// Arguments that never make sense
+시도 { 버퍼.만들기(-1) } 처리 (e) { print(e) } // output: Wrong argument 1 for `버퍼.만들기`: expected a whole number from 0, got -1 (`게이숫자`)
+시도 { 버퍼.만들기(2 ** 30 + 1) } 처리 (e) { print(e) } // output: Wrong argument 1 for `버퍼.만들기`: expected at most 1073741824 bytes, got 1073741825 (`게이숫자`)
+시도 { 버퍼.만들기(수학.무한) } 처리 (e) { print(e) } // output: Wrong argument 1 for `버퍼.만들기`: expected a whole number, got Infinity (`게이숫자`)
+시도 { 버퍼.u8읽기(자료, 0.5) } 처리 (e) { print(e) } // output: Wrong argument 2 for `버퍼.u8읽기`: expected a whole number, got 0.5 (`게이숫자`)
+시도 { 버퍼.u8쓰기(자료, 수학.난, 1) } 처리 (e) { print(e) } // output: Wrong argument 2 for `버퍼.u8쓰기`: expected a whole number, got 난 (`게이숫자`)
+시도 { 버퍼.문자열읽기(자료, 0, -1) } 처리 (e) { print(e) } // output: Wrong argument 3 for `버퍼.문자열읽기`: expected a whole number from 0, got -1 (`게이숫자`)
+시도 { 버퍼.문자열쓰기(자료, 0, "가", 4) } 처리 (e) { print(e) } // output: Wrong argument 4 for `버퍼.문자열쓰기`: expected at most the 3 bytes of the string, got 4 (`게이숫자`)
+시도 { 버퍼.비트쓰기(자료, 0, 33, 1) } 처리 (e) { print(e) } // output: Wrong argument 3 for `버퍼.비트쓰기`: expected a number from 0 to 32, got 33 (`게이숫자`)
+
+// What is only known at run time
+쪼이고 아무: 아무거나 = 짧은
+쪼이고 글: 아무거나 = "abc"
+쪼이고 함수: 아무거나 = 버퍼.u8읽기
+쪼이고 같은것: 게이버퍼 = 아무
+print(같은것 == 짧은, len(아무), 버퍼.u8읽기(아무, 1), 함수(아무, 2)) // output: 찐 3 98 99
+시도 { 쪼이고 틀린: 게이버퍼 = 글; print(틀린) } 처리 (e) { print(e) } // output: Type mismatch: expected `게이버퍼`, got "abc" (`게이문자열`)
+시도 { print(버퍼.문자열로(글)) } 처리 (e) { print(e) } // output: Type mismatch: expected `게이버퍼`, got "abc" (`게이문자열`)
+시도 { 함수(글, 0) } 처리 (e) { print(e) } // output: Wrong argument 1 for `버퍼.u8읽기`: expected `게이버퍼`, got "abc" (`게이문자열`)
+시도 { 함수(아무) } 처리 (e) { print(e) } // output: Wrong argument 2 for `버퍼.u8읽기`: expected `게이숫자`, got 보추 (`보추`)
+시도 { print(아무[0]) } 처리 (e) { print(e) } // output: Cannot read `0` of <게이버퍼 61 62 63>, which is not a table
+시도 { 아무[0] = 1 } 처리 (e) { print(e) } // output: Cannot write `0` of <게이버퍼 61 62 63>, which is not a table
+시도 { 팡팡 (_, x 인 아무) { print(x) } } 처리 (e) { print(e) } // output: Only tables and strings can be iterated, got <게이버퍼 61 62 63>
+시도 { error(아무) } 처리 (e) { print(e) } // output: Type mismatch: expected `게이문자열 | 리드온리 { [모름]: 모름 } | 게익체`, got <게이버퍼 61 62 63> (`게이버퍼`)

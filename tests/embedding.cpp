@@ -4,6 +4,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -141,6 +142,27 @@ void testValues() {
     expect("no table", gay_typeOf(gay_getField(host.vm, gay_number(1), "x")) == GAY_NULL);
     expect("no table", gay_error(host.vm), "error: Cannot read `x` of 1, which is not a table");
     expect("no key", !gay_set(host.vm, table, gay_number(std::numeric_limits<double>::quiet_NaN()), gay_null()));
+}
+
+void testBuffers() {
+    Host host;
+    const uint32_t numbers[] = {7, 40, 0x01020304};
+    const gay_Value buffer = gay_buffer(host.vm, numbers, sizeof numbers);
+    expect("buffer", gay_defineValue(host.vm, "자료", "게이버퍼", buffer));
+    expect("contents", host.run("print(자료, 버퍼.u32읽기(자료, 4))\n버퍼.f32쓰기(자료, 0, 0.5)"),
+           "<게이버퍼 07 00 00 00 28 00 00 00 04 03 02 01> 40\n");
+    size_t length = 0;
+    auto* const bytes = static_cast<unsigned char*>(gay_toBytes(buffer, &length));
+    expect("bytes", length == sizeof numbers && gay_length(buffer) == length && bytes[3] == 0x3F && bytes[4] == 40);
+    bytes[4] = 41;
+    expect("written bytes", host.run("print(버퍼.u8읽기(자료, 4), 버퍼.f32읽기(자료, 0))"), "41 0.5\n");
+
+    const gay_Value zeros = gay_buffer(host.vm, nullptr, 3);
+    expect("zeros", host.show(zeros), "<게이버퍼 00 00 00>");
+    expect("empty", host.show(gay_buffer(host.vm, nullptr, 0)), "<게이버퍼>");
+    expect("types", gay_typeOf(zeros) == GAY_BUFFER && !gay_toBytes(gay_number(1), &length) && length == 0);
+    expect("too large", gay_typeOf(gay_buffer(host.vm, nullptr, SIZE_MAX)) == GAY_NULL);
+    expect("too large", gay_error(host.vm), "error: The buffer is too large");
 }
 
 void testScripts() {
@@ -344,6 +366,7 @@ void testThreads() {
 int main() {
     testFunctions();
     testValues();
+    testBuffers();
     testScripts();
     testErrors();
     testLifetime();

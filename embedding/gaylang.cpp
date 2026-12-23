@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstring>
 #include <deque>
 #include <exception>
 #include <limits>
@@ -346,6 +347,7 @@ gay_Type gay_typeOf(gay_Value value) {
         case ValueType::Boolean: return GAY_BOOLEAN;
         case ValueType::Number: return GAY_NUMBER;
         case ValueType::String: return GAY_STRING;
+        case ValueType::Buffer: return GAY_BUFFER;
         case ValueType::Table: return GAY_TABLE;
         case ValueType::Function: return GAY_FUNCTION;
         case ValueType::Instance: return GAY_OBJECT;
@@ -385,6 +387,17 @@ gay_Value gay_table(gay_VM* vm) {
     return vm->give(created);
 }
 
+gay_Value gay_buffer(gay_VM* vm, const void* bytes, size_t length) {
+    Value created;
+    vm->attempt([&] {
+        if (length > Buffer::MaxSize) throw RuntimeError("The buffer is too large");
+        Buffer* const buffer = vm->machine.heap().newBuffer(length);
+        if (bytes) std::memcpy(buffer->begin(), bytes, length);
+        created = {ValueType::Buffer, buffer};
+    });
+    return vm->give(created);
+}
+
 bool gay_toBoolean(gay_Value value) {
     return toOurs(value).isTruthy();
 }
@@ -415,6 +428,12 @@ const char* gay_toString(gay_VM* vm, gay_Value value, size_t* length) {
     return text.data() ? text.data() : "";
 }
 
+void* gay_toBytes(gay_Value value, size_t* length) {
+    Buffer* const buffer = toOurs(value).isBuffer() ? toOurs(value).buffer() : nullptr;
+    if (length) *length = buffer ? buffer->size : 0;
+    return buffer ? buffer->begin() : nullptr;
+}
+
 // ─── Tables and objects ────────────────────────────────────
 
 gay_Value gay_get(gay_VM* vm, gay_Value table, gay_Value key) {
@@ -439,7 +458,8 @@ bool gay_setField(gay_VM* vm, gay_Value table, const char* name, gay_Value value
 
 size_t gay_length(gay_Value value) {
     const Value ours = toOurs(value);
-    return ours.isTable() || ours.isString() ? static_cast<size_t>(VirtualMachine::lengthOf(ours).number()) : 0;
+    const bool hasLength = ours.isTable() || ours.isString() || ours.isBuffer();
+    return hasLength ? static_cast<size_t>(VirtualMachine::lengthOf(ours).number()) : 0;
 }
 
 bool gay_next(gay_VM* vm, gay_Value table, gay_Value* position, gay_Value* key, gay_Value* value) {

@@ -1,0 +1,10 @@
+쪼이고 자료 = 버퍼.만들기(4)
+쪼이고 틀림: 게이문자열 = 자료 // error: expected `게이문자열`, got `게이버퍼`
+쪼이고 틀림2: 게이버퍼 = "글" // error: expected `게이버퍼`, got `"글"`
+쪼이고 틀림3: {} = 자료 // error: expected `{}`, got `게이버퍼`
+print(자료[0]) // error: This type has no fields: `게이버퍼`
+팡팡 (_, x 인 자료) { print(x) } // error: Only tables and strings can be iterated, got `게이버퍼`
+만약 (자료 == "글") {} // error: These can never be equal: `게이버퍼` and `"글"`
+print(자료 + 1) // error: `+` needs two numbers or a string, got `게이버퍼`
+print(len(1)) // error: `len` needs a string, a table or a buffer, got `1`
+버퍼.u8쓰기(자료, 0) // error: Missing argument 3 of type `게이숫자`

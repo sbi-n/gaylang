@@ -25,6 +25,7 @@ struct TypeGuard {
     bool allowsString = false;
     bool allowsTable = false;
     bool allowsFunction = false;
+    bool allowsBuffer = false;
     std::vector<uint32_t> classes;  // the 게익체 whose objects are accepted, by their index in the program
     std::vector<Constant> literals; // the only other values accepted, such as 찐, 3 or "원"
 

@@ -17,7 +17,7 @@
 
 namespace gay {
 
-enum class ObjectKind : uint8_t { String, Table, Closure, Builtin, Instance, Box, PendingError };
+enum class ObjectKind : uint8_t { String, Table, Closure, Builtin, Instance, Buffer, Box, PendingError };
 
 // The header of everything on the heap. Heap creates and deletes these.
 struct Object {
@@ -163,6 +163,24 @@ inline BuiltinFunction* asBuiltin(Value value) {
     const bool isBuiltin = value.type() == ValueType::Function && value.object()->kind == ObjectKind::Builtin;
     return isBuiltin ? static_cast<BuiltinFunction*>(value.object()) : nullptr;
 }
+
+// Memory of a fixed size for numbers and text in any layout
+struct Buffer : Object {
+    static constexpr ObjectKind Kind = ObjectKind::Buffer;
+    static constexpr size_t MaxSize = size_t{1} << 30;
+    const size_t size;
+
+    // All bytes are 0.
+    static Buffer* create(Pool& pool, size_t size);
+    static void destroy(Pool& pool, Buffer* buffer);
+
+    // They follow it in memory.
+    std::byte* begin() { return reinterpret_cast<std::byte*>(this + 1); }
+    const std::byte* begin() const { return reinterpret_cast<const std::byte*>(this + 1); }
+
+private:
+    explicit Buffer(size_t size) : Object(Kind), size(size) {}
+};
 
 // A variable shared by closures
 struct Box : Object {

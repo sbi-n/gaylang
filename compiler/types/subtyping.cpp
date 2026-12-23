@@ -468,7 +468,7 @@ bool Subtyping::isOperatorSubtype(const Type* from, const Type* to) {
 
 namespace {
 
-enum class ValueCategory { Any, Null, Boolean, Number, String, Table, Function, Object };
+enum class ValueCategory { Any, Null, Boolean, Number, String, Buffer, Table, Function, Object };
 
 ValueCategory categoryOf(const Type* type) {
     switch (type->kind) {
@@ -479,6 +479,7 @@ ValueCategory categoryOf(const Type* type) {
         case TypeKind::String:
         case TypeKind::StringLiteral:
         case TypeKind::Template: return ValueCategory::String;
+        case TypeKind::Buffer: return ValueCategory::Buffer;
         case TypeKind::Table:
         case TypeKind::DynamicTable: return ValueCategory::Table;
         case TypeKind::Function: return ValueCategory::Function;

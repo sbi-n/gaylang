@@ -104,7 +104,7 @@ print(다시.x) // output: 15
 해보기(() => { 팡팡 (열쇠 인 담은것) { print(열쇠) } })
 // output: Only tables and strings can be iterated, got 통 { 안: 1, 모르는것: 2 }
 해보기(() => len(담은것))
-// output: `len` needs a string or a table, got 통 { 안: 1, 모르는것: 2 }
+// output: `len` needs a string, a table or a buffer, got 통 { 안: 1, 모르는것: 2 }
 해보기(() => 게이블.키들(담은것))
 // output: Wrong argument 1 for `게이블.키들`: expected a table, got 통 { 안: 1, 모르는것: 2 } (`게익체`)
 

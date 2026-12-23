@@ -25,6 +25,7 @@ bool matches(const TypeGuard& guard, Value value) {
         case ValueType::Null: return guard.allowsNull;
         case ValueType::Table: return guard.allowsTable;
         case ValueType::Function: return guard.allowsFunction;
+        case ValueType::Buffer: return guard.allowsBuffer;
         case ValueType::Instance: {
             const LoadedClass& type = *value.instance()->type;
             return std::ranges::any_of(guard.classes, [&](uint32_t index) { return type.extends(index); });

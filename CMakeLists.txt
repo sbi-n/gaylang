@@ -62,6 +62,7 @@ add_library(gay_core OBJECT
         bytecode/disassembler.cpp
 
         library/bits.cpp
+        library/buffers.cpp
         library/global_functions.cpp
         library/library.cpp
         library/math.cpp

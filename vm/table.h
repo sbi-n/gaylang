@@ -9,7 +9,7 @@ namespace gay {
 
 // An array in the memory of a table, with room at its end. Machine code reads and writes this, too.
 template <typename T>
-struct Buffer {
+struct Storage {
     T* first = nullptr;
     T* last = nullptr;  // behind the last element
     T* limit = nullptr; // the end of the memory
@@ -197,21 +197,21 @@ private:
     // ─── Memory ───
 
     template <typename T>
-    void reserve(Pool& pool, Buffer<T>& buffer, size_t capacity);
+    void reserve(Pool& pool, Storage<T>& storage, size_t capacity);
     // Makes room for this many items. At least doubles the memory, so that adding items one by one rarely copies them.
     template <typename T>
-    void grow(Pool& pool, Buffer<T>& buffer, size_t size);
+    void grow(Pool& pool, Storage<T>& storage, size_t size);
     template <typename T>
-    void add(Pool& pool, Buffer<T>& buffer, T item);
+    void add(Pool& pool, Storage<T>& storage, T item);
     template <typename T>
-    void release(Pool& pool, Buffer<T>& buffer);
+    void release(Pool& pool, Storage<T>& storage);
     template <typename T, typename Condition>
-    static void removeIf(Buffer<T>& buffer, Condition condition);
+    static void removeIf(Storage<T>& storage, Condition condition);
 
-    Buffer<Value> array_; // holes are 보추, the last value never is
+    Storage<Value> array_; // holes are 보추, the last value never is
     size_t arrayCount_ = 0;
-    Buffer<Entry> entries_;
-    Buffer<Slot> slots_; // the size is a power of two. Small tables have none and are searched in order.
+    Storage<Entry> entries_;
+    Storage<Slot> slots_; // the size is a power of two. Small tables have none and are searched in order.
     size_t count_ = 0;
     uint64_t additions_ = 0; // how many times a key was added
 };

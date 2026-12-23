@@ -11,3 +11,5 @@
 // The spelled-out type has no field types, so using a value checks it at run time.
 쪼이고 표: { [아무거나]: 아무거나 } = { 이름: "철수" }
 쪼이고 이름: 게이문자열 = 표.이름
+
+유형 게이버퍼 = 게이숫자 // error: `게이버퍼` is a name of the language

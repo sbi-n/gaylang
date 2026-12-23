@@ -35,6 +35,7 @@ public:
         return adopt(Closure::create(pool_, function, captureCount));
     }
     Instance* newInstance(const LoadedClass& type) { return adopt(Instance::create(pool_, type)); }
+    Buffer* newBuffer(size_t size) { return adopt(Buffer::create(pool_, size)); }
     BuiltinFunction* newBuiltin(std::string name, BuiltinCode code, const void* data = nullptr) {
         return create<BuiltinFunction>(std::move(name), code, data);
     }

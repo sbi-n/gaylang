@@ -10,12 +10,12 @@
 namespace gay::native {
 
 // A set of types that a value can have: bit i is for the ValueType with the number i.
-using Kinds = uint8_t;
+using Kinds = uint16_t;
 constexpr Kinds only(ValueType type) {
     return static_cast<Kinds>(1 << std::to_underlying(type));
 }
 constexpr Kinds Number = only(ValueType::Number);
-constexpr Kinds AnyKind = 0xFF;
+constexpr Kinds AnyKind = (Number << 1) - 1; // a number comes last
 
 // What is known about the value of a register at some place in the code
 struct Fact {

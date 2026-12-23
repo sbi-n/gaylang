@@ -164,7 +164,7 @@ void FunctionCompiler::emitGuard() {
     const Kinds accepted = Analysis::acceptedKinds(code_.guards[current_->d()]);
     if ((facts_[reg].kinds & ~accepted) == 0) return;
     if (accepted & Number) return failUnlessNumber(read(reg, roles_.freeDoubles[0]));
-    for (const ValueType type : {ValueType::Table, ValueType::String, ValueType::Function}) {
+    for (const ValueType type : {ValueType::Table, ValueType::String, ValueType::Function, ValueType::Buffer}) {
         if (!(accepted & only(type))) continue;
         object(reg, type, roles_.free[0]);
         return;

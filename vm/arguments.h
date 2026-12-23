@@ -31,6 +31,10 @@ public:
         if (!(*this)[i].isTable()) [[unlikely]] fail(i, "a table");
         return *values_[i].table();
     }
+    Buffer& buffer(size_t i) const {
+        if (!(*this)[i].isBuffer()) [[unlikely]] fail(i, "`게이버퍼`");
+        return *values_[i].buffer();
+    }
     // Functions that call back with the position of an element rely on this.
     Table& list(size_t i) const {
         if (!table(i).isList()) [[unlikely]] fail(i, "a list");

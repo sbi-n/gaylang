@@ -166,10 +166,10 @@ const Type* TypeChecker::checkLength(CallExpr& call) {
     }
     const bool hasLength = std::ranges::all_of(store_.shapesOf(types.front()), [&](const Type* type) {
         return type == store_.dynamic() || type == store_.error() || type->kind == TypeKind::Table ||
-               type == store_.dynamicTable() || subtyping_.isSubtype(type, store_.string());
+               type == store_.dynamicTable() || type == store_.buffer() || subtyping_.isSubtype(type, store_.string());
     });
     if (!hasLength) {
-        report_.error(call.arguments.front()->span, "`len` needs a string or a table, got " + quoted(types.front()),
+        report_.error(call.arguments.front()->span, "`len` needs a string, a table or a buffer, got " + quoted(types.front()),
                       store_.admitsNull(types.front()) ? "check `!= 보추` first" : "");
     }
     return store_.number();

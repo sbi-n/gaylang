@@ -55,8 +55,11 @@ const Type* TypeStore::expand(const Type* type) {
             break;
         }
         chain.push_back(current);
-        if (++stepCount_ > MaxSteps || expansionDepth_ > MaxDepth || chain.size() > MaxChainLength) {
+        const bool isEndless = chain.size() > MaxChainLength;
+        if (isEndless || ++stepCount_ > MaxSteps || expansionDepth_ > MaxDepth) {
             fail({type, false});
+            if (isEndless) failed_.emplace(type, *problem_);
+            current = type; // otherwise the next attempt would go on from here
             break;
         }
         const Type* next = expandOnce(current);

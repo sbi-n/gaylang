@@ -5,3 +5,7 @@
 유형 무한<T> = T 인 게이숫자 ? 무한<T> : T
 쪼이고 ㄴ: 무한<"끝"> = "끝"
 쪼이고 ㄷ: 무한<1> = 1 // error: The type `무한<1>` needs itself to be computed
+
+// Giving up must not take long, also if the type is needed several times.
+유형 튜플<N, R: 리드온리 모름[] = []> = 렝스<R> 인 N ? R : 튜플<N, [...R, 모름]>
+유형 둘<A: 게이숫자> = 렝스<[...튜플<A>, ...튜플<"끝없이">]> // error: Type `둘` is too large, or never ends

@@ -625,6 +625,11 @@ void TypeResolver::checkRecursion(const std::vector<TypeAliasStmt*>& statements)
         }
         alias.body = store_.error();
         store_.forgetProblems();
+        // Its parts would only fail for the same reason.
+        const Span own = statement->definition->span;
+        std::erase_if(deferredChecks_, [&](const DeferredCheck& check) {
+            return check.span.begin >= own.begin && check.span.end <= own.end;
+        });
     }
     store_.setProblem(earlier);
 }
